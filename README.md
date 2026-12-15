@@ -97,7 +97,9 @@ Pct/Delinquent	Q<%>F7.2	pct CURBAL (DELQ ge 3)
 
 A slash in a Description starts a new heading line.
 
-**Give it your fields.** You do not need to know field names. Paste your CAS data dictionary into the chat (one field per line: name, type, format, description, column heading) and the skill uses only the fields in it, and picks formats from it. See the Data Dictionary topic in the CAS help. If you do not paste it, the skill asks for the field names.
+**Give it your fields.** You do not need to know field names. Paste your CAS data dictionary into the chat (one field per line: name, type, format, description, column heading) and the skill uses only the fields in it, and picks formats from it. If you do not paste it, the skill asks for the field names.
+
+To copy the dictionary in CAS: open the **File** menu and click **Dictionary**. Click a column header to select the whole column, right-click and choose **Copy**, then paste it into the chat. The field names are the minimum. Copy the format, description and heading columns as well if you can, so the skill can pick the right formats and headings. See the Data Dictionary topic in the CAS help.
 
 **In an online chat without skills,** the Expressions and Complete bundles include the same column statistics rules. Upload a bundle and ask for a column statistics table.
 

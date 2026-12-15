@@ -29,15 +29,22 @@ After the block, give a short list of assumptions (for example which code values
 - Counts and whole numbers: `CI12` (integer with commas).
 - Money totals: `CF16.2` (commas, two decimals). Make a total at least as wide as the field's own format, because a sum is larger than one value.
 - Rates and ratios: use the field's own format, for example `F7.3`.
+- Interest rates and coupons (fields such as `RATE`, coupon or WAC, and any `wa`, `avg`, `high`, `low` or `range` of them): default to three decimal places, for example `F7.3`, so 6.375 is not shown as 6.38. If the user's example or dictionary shows only two decimals for a rate, ask whether to follow that or use three. If you cannot ask, use three and say so in the assumptions.
 - Percent from `pct`: `Q<%>F7.2` shows 45.12 as 45.12%.
 - If the user pasted a data dictionary, start from the Format of the field and adjust as above.
 
 ## Expression
 
 - Use only summary expressions from `reference/function-catalog.md`. Read the entry for each function before you use it.
-- Typical ones: `count`, `total`, `avg`, `wa` (weighted average), `high`, `low`, `unique`, `median`, `pct`. Check the exact syntax in the catalog; do not rely on memory.
+- Typical ones: `count`, `total`, `avg`, `wa` (weighted average), `high`, `low`, `unique`, `median`, `pct`, `range`, `rangenz`. Check the exact syntax in the catalog; do not rely on memory.
+- A "range" or "low to high" column uses `range` (or `rangenz` to skip zeros). It returns one Text value such as `5.250 to 7.875`. Do not build it from `high` and `low`, and do not subtract them: `high RATE - low RATE` is the spread, a different number. Use the spread only if the user asks for the difference or the width.
+- `range` formats its numbers with the integer format `M<->CI20` unless you pass a format string, which would round a rate to a whole number. Pass the number format chosen in the Format rules after the field, for example `range RATE 'F7.3'`.
+- The result of `range` is Text, so give the Format column a text format such as `I25`, wide enough for both numbers and the separator.
 - A condition goes in parentheses after the field: `total CURBAL (DELQ ge 3)`.
 - `pct` calculates the percentage across the row of a report, not down the column. Read its entry before you use it.
+- A share within each bucket (for example the part of each bucket's balance that is delinquent, or the percent of loans in a state) is `pct`, with the numerator condition in parentheses: `pct CURBAL (DELQ ge 3)`. A numeric field gives a share of balance, a text field gives a share of records.
+- `percentbybalance` and `percentbycount` are column percentages: each bucket's share of the whole, which adds up to 100 down the column. Use them only when the user asks for percent of total, percent down or each bucket's share of the pool. Do not use them for "the share that is ..." within a bucket.
+- Do not use `grand` unless the user explicitly asks for an overall, grand or whole-pool value. It ignores the buckets and repeats the same number on every row. Do not use it to build a percentage when `pct`, `percentbybalance` or `percentbycount` fits.
 - Follow all rules in `instructions/expressions.md` (named operators, uppercase field names, single quotes, parentheses around negative constants).
 - Use only field names the user gave you or that appear in their dictionary. Never invent a field.
 - Code values such as owner-occupied or fixed-rate are data-specific. If you do not know which values the user's data uses, ask, or state the assumption after the block.
@@ -61,11 +68,11 @@ How to use it:
 - Choose fields by their description when the user describes the measure in plain English ("current balance" is `CURBAL`).
 - Use `total`, `avg`, `wa`, `high`, `low` and `median` only on Numeric fields. Use `count` and `unique` on any type. Date fields need date functions; look them up in the catalog.
 - Reuse the dictionary's column heading as the Description when the user does not ask for different wording.
-- If no dictionary was pasted and you need field names, ask the user for them, or ask them to paste the dictionary. The Data Dictionary topic is `reference/Content/HelpTopics/Data-Dictionary.md`.
+- If no dictionary was pasted and you need field names, ask the user to paste the dictionary, or at least the field names. Tell them how to copy it: in CAS open the File menu and click Dictionary, click a column header to select the whole column, right-click and choose Copy, then paste it here. The field names are the minimum; the format, description and heading columns help you pick formats and headings. The Data Dictionary topic is `reference/Content/HelpTopics/Data-Dictionary.md`.
 
 ## Example
 
-Request: "By state, show the loan count, total current balance, weighted average rate and LTV by balance, average FICO score, and the share of balance on loans 3 or more months delinquent."
+Request: "By state, show the loan count, total current balance, weighted average rate and LTV by balance, the rate range, average FICO score, and the share of balance on loans 3 or more months delinquent."
 
 Answer:
 
@@ -74,6 +81,7 @@ Loan/Count	CI12	count LOANID
 Current/Balance	CF16.2	total CURBAL
 WA/Rate	F7.3	wa RATE CURBAL
 WA/LTV	F7.2	wa LTV CURBAL
+Rate/Range	I25	range RATE 'F7.3'
 Avg/FICO	I5	avg FICO1
 Pct/Delinquent	Q<%>F7.2	pct CURBAL (DELQ ge 3)
 ```
@@ -87,4 +95,6 @@ Assumptions:
 
 - Do not add a header row or a Sort column. Only Description, Format and Expression.
 - Do not compute or guess the values. You only write the definitions.
+- Do not write a range as `high` minus `low`. Use `range`.
+- Do not use `grand` unless the user explicitly asks for an overall value.
 - Do not use a function that is not in the catalog. If a measure cannot be built from the documented functions, leave it out of the block and say so below it.
