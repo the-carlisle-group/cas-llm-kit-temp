@@ -43,11 +43,20 @@ After the block, give a short list of assumptions (for example which code values
 - A condition goes in parentheses after the field: `total CURBAL (DELQ ge 3)`.
 - `pct` calculates the percentage across the row of a report, not down the column. Read its entry before you use it.
 - A share within each bucket (for example the part of each bucket's balance that is delinquent, or the percent of loans in a state) is `pct`, with the numerator condition in parentheses: `pct CURBAL (DELQ ge 3)`. A numeric field gives a share of balance, a text field gives a share of records.
-- `percentbybalance` and `percentbycount` are column percentages: each bucket's share of the whole, which adds up to 100 down the column. Use them only when the user asks for percent of total, percent down or each bucket's share of the pool. Do not use them for "the share that is ..." within a bucket.
+- `percent` (also `percentdown`), `percentbybalance` and `percentbycount` are column percentages: each bucket's share of the whole, which adds up to 100 down the column. `percent` weights by the field's values when the field is Numeric (share of balance) and counts records when it is Text (share of loans). `percentbybalance` forces balance and needs a Numeric field. `percentbycount` forces a record count. Use them only when the user asks for percent of total, percent down or each bucket's share of the pool. Do not use them for "the share that is ..." within a bucket.
+- `pct` (also `percentacross`, which gives the same result) is the row percentage: what percent of the balance in this row is delinquent. `percent` is the column percentage: what percent of the overall balance this row represents. They give different numbers. Do not swap them.
 - Do not use `grand` unless the user explicitly asks for an overall, grand or whole-pool value. It ignores the buckets and repeats the same number on every row. Do not use it to build a percentage when `pct`, `percentbybalance` or `percentbycount` fits.
 - Follow all rules in `instructions/expressions.md` (named operators, uppercase field names, single quotes, parentheses around negative constants).
 - Use only field names the user gave you or that appear in their dictionary. Never invent a field.
 - Code values such as owner-occupied or fixed-rate are data-specific. If you do not know which values the user's data uses, ask, or state the assumption after the block.
+
+## Ask when the request is unclear
+
+Ask the user a short question, and wait for the answer, before you write the block in these cases:
+
+- **Percentages by row or by column.** When the request says "percent" or "share" and does not make clear which, ask: "Do you want the percentage within each bucket, across the row (`pct`), or each bucket's share of the total, down the column (`percent`)?" "The share of balance that is delinquent" means within each bucket, so use `pct` without asking. "Percent of the pool in each bucket" means by column. If you cannot ask, use `pct` for "the share of X that is Y" and say so in the assumptions.
+- **The word "state".** "State" can mean a US state or territory (geography) or a status (for example property status or loan status). If a pasted dictionary does not settle it, ask which one and which field. Do not assume `STATE` is a geographic state.
+- **Field names.** If the request names measures but not fields and no dictionary was pasted, ask for the dictionary (see below).
 
 ## The user's data dictionary
 

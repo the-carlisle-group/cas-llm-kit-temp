@@ -5,4 +5,8 @@ You may change a field name by directly typing a new name in the dictionary. You
 
 The dictionary always corresponds to the database. If you create a new field, the dictionary will automatically be updated. You may NOT directly insert, delete, or reorder the rows of the dictionary. These actions happen automatically as you manipulate the database.
 
+### Open the Data Dictionary
+
+Open the **File** menu and click **Dictionary**.
+
 [Why should I build a Data Reference?](./Data-Reference-Why-Should-You-Use-It)

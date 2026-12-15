@@ -552,7 +552,7 @@ nzwa VALUE WEIGHT              Non-zero weighted average
 avg AMOUNT                      Average
 high SCORE                      Maximum
 low SCORE                       Minimum
-pct AMOUNT (RATIO gt 50)       Percentage (with selection)
+pct AMOUNT (RATIO gt 50)       Row percent: what percent of the balance in this row is in the selection
 
 Combined with Selection:
 total AMOUNT (STATUS eq 'ACTIVE')
@@ -1177,7 +1177,7 @@ nzwa             | nzwa Field WeightField (Selection)   | nzwa VALUE WEIGHT
 high             | high Field (Selection)               | high SCORE
 low              | low Field (Selection)                | low RATIO
 pct              | pct Field (Selection)                | pct AMOUNT (STATUS eq 'ACTIVE')
-percentacross    | percentacross Field                  | percentacross AMOUNT
+percentacross    | percentacross Field (same as pct)    | percentacross AMOUNT
 unique           | unique Field (Selection)             | unique CATEGORY
 uniquevals       | (MaxCount) uniquevals Field (Sort) (Selection) | uniquevals STATUS
 ```
@@ -1186,13 +1186,18 @@ uniquevals       | (MaxCount) uniquevals Field (Sort) (Selection) | uniquevals S
 ```
 Function           | Purpose                    | Example
 -------------------|----------------------------|-------------------------
-percent            | Percent down               | percent BALANCE
+percent            | Percent of overall total   | percent BALANCE
 percentc           | Cumulative percent down    | percentc BALANCE
-percentdown        | Percent down (alias)       | percentdown BALANCE
+percentdown        | Same as percent            | percentdown BALANCE
 percentbybalance   | Percent by balance         | percentbybalance AMOUNT
 percentbycount     | Percent by count           | percentbycount ID
 cumulative         | Running total down         | cumulative BALANCE
 ```
+
+**pct versus percent** (they give different numbers; do not swap them):
+- `pct` is the row percentage: what percent of the balance in this row is delinquent is `pct BALANCE (DELQ ge 3)`.
+- `percent` is the column percentage: what percent of the overall balance this row represents is `percent BALANCE`. With no selections the rows add up to 100.
+- If a request says only "percent" or "share" and it is not clear which is meant, ask whether the user wants it within each row (`pct`) or as a share of the overall total (`percent`).
 
 ### Top/Bottom Functions
 ```

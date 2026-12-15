@@ -216,11 +216,20 @@ After the block, give a short list of assumptions (for example which code values
 - A condition goes in parentheses after the field: `total CURBAL (DELQ ge 3)`.
 - `pct` calculates the percentage across the row of a report, not down the column. Read its entry before you use it.
 - A share within each bucket (for example the part of each bucket's balance that is delinquent, or the percent of loans in a state) is `pct`, with the numerator condition in parentheses: `pct CURBAL (DELQ ge 3)`. A numeric field gives a share of balance, a text field gives a share of records.
-- `percentbybalance` and `percentbycount` are column percentages: each bucket's share of the whole, which adds up to 100 down the column. Use them only when the user asks for percent of total, percent down or each bucket's share of the pool. Do not use them for "the share that is ..." within a bucket.
+- `percent` (also `percentdown`), `percentbybalance` and `percentbycount` are column percentages: each bucket's share of the whole, which adds up to 100 down the column. `percent` weights by the field's values when the field is Numeric (share of balance) and counts records when it is Text (share of loans). `percentbybalance` forces balance and needs a Numeric field. `percentbycount` forces a record count. Use them only when the user asks for percent of total, percent down or each bucket's share of the pool. Do not use them for "the share that is ..." within a bucket.
+- `pct` (also `percentacross`, which gives the same result) is the row percentage: what percent of the balance in this row is delinquent. `percent` is the column percentage: what percent of the overall balance this row represents. They give different numbers. Do not swap them.
 - Do not use `grand` unless the user explicitly asks for an overall, grand or whole-pool value. It ignores the buckets and repeats the same number on every row. Do not use it to build a percentage when `pct`, `percentbybalance` or `percentbycount` fits.
 - Follow all rules in `instructions/expressions.md` (named operators, uppercase field names, single quotes, parentheses around negative constants).
 - Use only field names the user gave you or that appear in their dictionary. Never invent a field.
 - Code values such as owner-occupied or fixed-rate are data-specific. If you do not know which values the user's data uses, ask, or state the assumption after the block.
+
+## Ask when the request is unclear
+
+Ask the user a short question, and wait for the answer, before you write the block in these cases:
+
+- **Percentages by row or by column.** When the request says "percent" or "share" and does not make clear which, ask: "Do you want the percentage within each bucket, across the row (`pct`), or each bucket's share of the total, down the column (`percent`)?" "The share of balance that is delinquent" means within each bucket, so use `pct` without asking. "Percent of the pool in each bucket" means by column. If you cannot ask, use `pct` for "the share of X that is Y" and say so in the assumptions.
+- **The word "state".** "State" can mean a US state or territory (geography) or a status (for example property status or loan status). If a pasted dictionary does not settle it, ask which one and which field. Do not assume `STATE` is a geographic state.
+- **Field names.** If the request names measures but not fields and no dictionary was pasted, ask for the dictionary (see below).
 
 ## The user's data dictionary
 
@@ -241,7 +250,7 @@ How to use it:
 - Choose fields by their description when the user describes the measure in plain English ("current balance" is `CURBAL`).
 - Use `total`, `avg`, `wa`, `high`, `low` and `median` only on Numeric fields. Use `count` and `unique` on any type. Date fields need date functions; look them up in the catalog.
 - Reuse the dictionary's column heading as the Description when the user does not ask for different wording.
-- If no dictionary was pasted and you need field names, ask the user for them, or ask them to paste the dictionary. The Data Dictionary topic is `reference/Content/HelpTopics/Data-Dictionary.md`.
+- If no dictionary was pasted and you need field names, ask the user to paste the dictionary, or at least the field names. Tell them how to copy it: in CAS open the File menu and click Dictionary, click a column header to select the whole column, right-click and choose Copy, then paste it here. The field names are the minimum; the format, description and heading columns help you pick formats and headings. The Data Dictionary topic is `reference/Content/HelpTopics/Data-Dictionary.md`.
 
 ## Example
 
@@ -828,7 +837,7 @@ nzwa VALUE WEIGHT              Non-zero weighted average
 avg AMOUNT                      Average
 high SCORE                      Maximum
 low SCORE                       Minimum
-pct AMOUNT (RATIO gt 50)       Percentage (with selection)
+pct AMOUNT (RATIO gt 50)       Row percent: what percent of the balance in this row is in the selection
 
 Combined with Selection:
 total AMOUNT (STATUS eq 'ACTIVE')
@@ -1453,7 +1462,7 @@ nzwa             | nzwa Field WeightField (Selection)   | nzwa VALUE WEIGHT
 high             | high Field (Selection)               | high SCORE
 low              | low Field (Selection)                | low RATIO
 pct              | pct Field (Selection)                | pct AMOUNT (STATUS eq 'ACTIVE')
-percentacross    | percentacross Field                  | percentacross AMOUNT
+percentacross    | percentacross Field (same as pct)    | percentacross AMOUNT
 unique           | unique Field (Selection)             | unique CATEGORY
 uniquevals       | (MaxCount) uniquevals Field (Sort) (Selection) | uniquevals STATUS
 ```
@@ -1462,13 +1471,18 @@ uniquevals       | (MaxCount) uniquevals Field (Sort) (Selection) | uniquevals S
 ```
 Function           | Purpose                    | Example
 -------------------|----------------------------|-------------------------
-percent            | Percent down               | percent BALANCE
+percent            | Percent of overall total   | percent BALANCE
 percentc           | Cumulative percent down    | percentc BALANCE
-percentdown        | Percent down (alias)       | percentdown BALANCE
+percentdown        | Same as percent            | percentdown BALANCE
 percentbybalance   | Percent by balance         | percentbybalance AMOUNT
 percentbycount     | Percent by count           | percentbycount ID
 cumulative         | Running total down         | cumulative BALANCE
 ```
+
+**pct versus percent** (they give different numbers; do not swap them):
+- `pct` is the row percentage: what percent of the balance in this row is delinquent is `pct BALANCE (DELQ ge 3)`.
+- `percent` is the column percentage: what percent of the overall balance this row represents is `percent BALANCE`. With no selections the rows add up to 100.
+- If a request says only "percent" or "share" and it is not clear which is meant, ask whether the user wants it within each row (`pct`) or as a share of the overall total (`percent`).
 
 ### Top/Bottom Functions
 ```
