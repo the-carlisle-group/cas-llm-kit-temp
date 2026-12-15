@@ -99,7 +99,7 @@ This is a whole report. The report-level `CSGrid.Data` holds the column statisti
       "_Type": {"Name":"Report Item","Version":null}
     }
   ],
-  "OutputType": "Excel",
+  "OutputType": "HTML",
   "PageLayout": "",
   "ShowInSystemBrowser": 0,
   "SubTitle": "",

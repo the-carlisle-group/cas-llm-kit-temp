@@ -3,7 +3,7 @@ name: cas-column-stats
 description: "Build a table of CAS column statistics (Description, Format, Expression) as tab-separated text that can be pasted straight into the Column Stats grid of a CAS report. Use when the user asks for column statistics, column stats, report columns or measures per bucket or break in a CAS report, Frequency or Edit Set. Use for adding columns to an existing report from a supplied dictionary. Not for full reports, JSON or individual formula questions."
 ---
 
-Kit version: 2026-12-15-9b269bef4b
+Kit version: 2026-12-15-78c9340129
 
 CAS documentation: 7.0 snapshot 4e40aab600. Build date (UTC): 2026-12-15.
 

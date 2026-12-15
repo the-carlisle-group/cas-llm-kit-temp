@@ -3,7 +3,7 @@ name: cas-language
 description: "Write, explain and fix CAS (Collateral Analysis System) expressions and scripts using only the supplied CAS documentation. Use for CAS calculations, formula errors, weighted average coupon expressions, CAS user functions, selection, summary or record expressions, CAS scripting, RecordSets, or asks how to do something in CAS or how to convert an Excel, SQL or Python formula to CAS. Finds the right function from a catalog of all 322 CAS functions, so the user does not need to know function names. For complete report generation prefer cas-report; for paste-ready grid columns prefer cas-column-stats."
 ---
 
-Kit version: 2026-12-15-9b269bef4b
+Kit version: 2026-12-15-78c9340129
 
 CAS documentation: 7.0 snapshot 4e40aab600. Build date (UTC): 2026-12-15.
 

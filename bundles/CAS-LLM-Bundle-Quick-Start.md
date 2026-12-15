@@ -1,5 +1,5 @@
 CAS LLM BUNDLE: expressions only
-Kit version: 2026-12-15-9b269bef4b
+Kit version: 2026-12-15-78c9340129
 
 CAS documentation: 7.0 snapshot 4e40aab600. Build date (UTC): 2026-12-15.
 

@@ -70,7 +70,7 @@ Compare the quote with the file. A matching quote checks access to that entry, n
 In CAS, open **File > Dictionary**. Attach an approved dictionary file or paste the field names, types, formats, descriptions and headings. Ask the assistant to use only those fields. Follow your organization's data policy and use made-up sample values.
 
 - **Column Stats:** Ask for tab-separated Description, Format and Expression with no header. Copy the block into the Column Stats grid. If it lands in one cell, use the block's Copy button to preserve tabs.
-- **Reports:** Specify the output type, shared columns and breakdowns. Give exact names for saved objects. CAS Report JSON requires CAS 7.0.508 or later. You can also request standalone Cross Tab or Multilevel Pooling JSON.
+- **Reports:** Specify the shared columns and breakdowns. Reports default to HTML unless you request another output format. Give exact names for saved objects. CAS Report JSON requires CAS 7.0.508 or later. You can also request standalone Cross Tab or Multilevel Pooling JSON.
 - **Downloads:** If your tool can create files, ask for a downloadable `.tsv` table or `.json` report. Otherwise ask for a single code block to copy.
 
 ## References and custom setups

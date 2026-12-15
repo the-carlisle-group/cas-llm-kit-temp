@@ -3,7 +3,7 @@ name: cas-report
 description: "Create a complete CAS Report as JSON (needs CAS 7.0.508 or later): report title and output type, report-level column statistics shared by all items, Report Items by field with ranges and top N, items that inherit, add to or replace the shared column statistics, and optional partition, summary edit, cross tab and multilevel pooling items. Also creates a standalone Cross Tab or Multilevel Pooling report as JSON, and report items that run a saved one. Use when the user asks to build, generate or draft a CAS report, a report with several breakdowns, or report JSON. In a CAS context includes portfolio breakdowns, loan stratification reports, pool summaries, crosstab and MLP. Not for a single expression or paste-ready columns."
 ---
 
-Kit version: 2026-12-15-9b269bef4b
+Kit version: 2026-12-15-78c9340129
 
 CAS documentation: 7.0 snapshot 4e40aab600. Build date (UTC): 2026-12-15.
 
@@ -34,7 +34,7 @@ A report has report-level settings (title, output type, Excel layout), report-le
 If the reply is unclear, ask again. If you cannot ask interactively, present the choices and stop. Never select a type automatically. Confirm the choice for each new report, not for revisions to the same report. Then ask only applicable unanswered questions in one short message.
 
 - **Fields.** Reuse field metadata already supplied for this dataset, including attachments and identified workspace files. Ask only for missing details. Never invent a field.
-- **Output type.** For a CAS Report: `Excel`, `HTML` or `PDF`. If the user does not say, use `Excel` and say so. For a standalone report see its section.
+- **Output type.** Default to `HTML` for all three report types without asking about format. Use another supported format only when the user requests it. Still return the report definition as JSON.
 - **Which fields to break by.** If the user says "by every field" or does not list fields, ask which fields (one Report Item is made per field). More than about 15 items is rarely wanted. For a Cross Tab, the row field and the column field.
 - **CAS Report only:** Which statistics are shared by all items and which are for one item? If unclear, put the statistics described once at report level.
 - Everything in `instructions/column-stats.md` that says to ask (percent across or down, the word "state").
@@ -58,7 +58,7 @@ Copy these from Template 1 and change only what the user asks for.
 |---|---|
 | `Title` | Report title. Set `_MetaData.Name` to the same text. |
 | `SubTitle` | Optional second title line, or `""`. |
-| `OutputType` | `Excel`, `HTML` or `PDF`. |
+| `OutputType` | `HTML` by default. Use `Excel` or `PDF` only on request. |
 | `PageLayout` | `""` unless the user gives the exact name of a page layout in their file. |
 | `ExcelReportOutput*` | Keep as in the template. They matter only for `Excel` output. `ExcelReportOutputSheetName` is the worksheet name. |
 | `EmptyItemsInclude`, `EmptyItemsText` | Keep. `EmptyItemsText` is shown when an item has no records. |
