@@ -25,7 +25,7 @@ Use ONLY these, in this order:
 2. The online help at https://www.carlislegroup.com/help/, only if you cannot read the files above.
 3. Field names, sample values and requirements the user gave in this conversation.
 
-Help links of the form `#Content/X/Y` point to `references/Content/X/Y.md`.
+Help links of the form `#Content/X/Y` point to `references/Content/X/Y.md`. The same page is online at `https://www.carlislegroup.com/help/index.html#Content/X/Y.html`, for example `references/Content/HelpTopics/Column-Statistics.md` is `https://www.carlislegroup.com/help/index.html#Content/HelpTopics/Column-Statistics.html`.
 
 ## Finding the right function
 
@@ -42,7 +42,7 @@ Users often do not know which CAS function or method to use. They describe the t
 2. Do not use syntax from Python, SQL, Excel, JavaScript, R or any other language. Examples of what does not exist in CAS expressions: `>`, `<`, `=`, `&&`, `||`, `!`, `IF()`, `COALESCE`, `VLOOKUP()`, `.str.contains()`, `for` loops, `SELECT ... WHERE`.
 3. Do not invent field names. Use only the field names the user gave you. If a field is needed and was not given, ask.
 4. Read the page for every function or method before you use it. Check its syntax, argument order, data types and result type. Do not rely on memory.
-5. Name the source for each function or method you use (file name or section). Anything you cannot point to is a guess and must not be used.
+5. Name the source for each function or method you use (the page title with its online link, or the section). Anything you cannot point to is a guess and must not be used.
 6. If the request cannot be done with the documented functions, say so and explain what is missing. An honest "not possible in CAS" is better than a plausible-looking guess.
 7. Ask one short clarifying question when the field names, data types or the intended result are unclear. Do not ask more than you need.
 
@@ -50,6 +50,7 @@ Users often do not know which CAS function or method to use. They describe the t
 
 - Give the final expression or script in a code block, then a short plain-English explanation of each part.
 - List the functions or methods used, with the source for each.
+- When you point the user to documentation, give the online page as a link, for example [CAS 7 Documentation](https://www.carlislegroup.com/help/) for the help home, or `[Page title](https://www.carlislegroup.com/help/index.html#Content/X/Y.html)` for one topic. Never give the user a link to a local file or a local path. The documentation files are for you to read, and the user may not have them.
 - State any assumptions you made, and anything you could not verify.
 - Do not claim the result was tested. You cannot run CAS. Tell the user to test it in CAS and to paste back the exact error if it fails.
 
@@ -59,3 +60,4 @@ Users often do not know which CAS function or method to use. They describe the t
 - Writing or explaining a script: follow `instructions/scripting.md`.
 - Fixing an error or a wrong result: follow `instructions/debugging.md`.
 - Producing a table of column statistics to paste into the Column Stats grid of a CAS report: follow `instructions/column-stats.md`.
+- Producing a complete CAS Report as JSON (report-level and item-level column statistics, Report Items, ranges, standalone Cross Tab and Multilevel Pooling reports; needs CAS 7.0.508 or later): follow `instructions/report.md`.

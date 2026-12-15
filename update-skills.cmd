@@ -24,7 +24,7 @@ for /D %%D in ("%WORK%\x\*") do set "SRC=%%D"
 if not exist "%SRC%\skill\cas-language\SKILL.md" goto bad_source
 
 if not exist "%DEST%" mkdir "%DEST%"
-for %%S in (cas-language cas-column-stats) do call :copy_skill %%S
+for %%S in (cas-language cas-column-stats cas-report) do call :copy_skill %%S
 
 if exist "%WORK%" rmdir /S /Q "%WORK%"
 echo.
