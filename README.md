@@ -14,6 +14,7 @@ Built from CAS version <version> help, on <date>.
 | `skill/cas-language/` | An Agent Skill for tools that support skills. Self-contained: it holds the instructions and a copy of the CAS documentation. |
 | `skill/cas-column-stats/` | An Agent Skill that builds a table of column statistics you can paste into the Column Stats grid of a CAS report. See "Column statistics table". |
 | `rag/cas-help-chunks.jsonl` | The whole help split into chunks, for a vector store or search index. |
+| `update-skills.cmd` | Windows script: double-click to update the installed skills in your user `.copilot\skills` folder. See "Updating the skills". |
 | `online-chat-guide.md` | Step-by-step instructions for Claude, ChatGPT and Gemini in a browser. |
 | `prompts/starter-prompts.md` | Copy-and-paste starter prompts. |
 | `CAS-LLM-Instructions.md` | The standing instructions: use only the CAS documentation, do not use Python, Excel or SQL syntax, do not invent names. Already included in the bundles and the skill. |
@@ -101,6 +102,35 @@ A slash in a Description starts a new heading line.
 **In an online chat without skills,** the Expressions and Complete bundles include the same column statistics rules. Upload a bundle and ask for a column statistics table.
 
 If the pasted table lands in one cell instead of filling the grid columns, your chat tool has turned the tabs into spaces. Use the code block's Copy button rather than selecting the text by hand. Always run the report in CAS to check the results.
+
+### Updating the skills
+
+Skills are not updated automatically. To update, replace the installed folders with the new ones from this repo.
+
+**Windows script (easiest).** Download `update-skills.cmd` from this repo and double-click it. It downloads the latest kit from GitHub and replaces `cas-language` and `cas-column-stats` in `%USERPROFILE%\.copilot\skills` (the all-projects folder). It needs no git and no agent. If Windows shows a security warning, choose to run it anyway after checking the file contents, or open the file in a text editor to read it first. To use a repo you already have instead of downloading, run it from a command prompt: `update-skills.cmd "C:\path\to\cas-llm-kit"`. Then start a new chat or run **Developer: Reload Window**. It does not touch skills installed inside a project.
+
+**By hand.** Get the latest repo (run `git pull` if you cloned it, or download it again). Delete the installed skill folders first, then copy the new ones, so that files removed in the new version do not stay behind. Then start a new chat or run **Developer: Reload Window**.
+
+```
+rmdir /S /Q "%USERPROFILE%\.copilot\skills\cas-language"
+rmdir /S /Q "%USERPROFILE%\.copilot\skills\cas-column-stats"
+xcopy /E /I /Y "C:\path\to\cas-llm-kit\skill\cas-language" "%USERPROFILE%\.copilot\skills\cas-language"
+xcopy /E /I /Y "C:\path\to\cas-llm-kit\skill\cas-column-stats" "%USERPROFILE%\.copilot\skills\cas-column-stats"
+```
+
+For a skill installed in a project, do the same in `.github/skills/` in that project.
+
+**With your agent.** In agent mode, paste:
+
+```
+Update my installed CAS skills from https://github.com/the-carlisle-group/cas-llm-kit.
+Clone it to a temporary folder. For each of skill/cas-language and skill/cas-column-stats:
+delete the installed copy first (check .github/skills/ in this project and
+~/.copilot/skills/), then copy the new folder to the same place. Then delete the
+temporary clone and tell me which folders you replaced.
+```
+
+The agent needs permission to run terminal commands and may ask you to approve each one. Check the list of replaced folders at the end.
 
 ### Coding tools without skill support
 
