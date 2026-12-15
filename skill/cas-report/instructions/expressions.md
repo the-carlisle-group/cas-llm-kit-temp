@@ -29,7 +29,7 @@ Apply the rules in `instructions/rules.md` first. This set adds the rules for wr
 - Do not assume a function exists because it exists in another language. Look it up.
 - Do not convert an Excel or SQL formula line by line. Restate what it does, then find the CAS functions for that.
 
-## Answer format
+## Answer format (standalone expression questions only)
 
 ```
 Expression:
@@ -38,7 +38,7 @@ Expression:
 Type: Selection | Summary | Record
 
 How it works:
-- <part>: <what it does> (source: <file>)
+- <part>: <what it does> (source: <online help link or catalog section>)
 
 Assumptions / not verified:
 - <item or "none">

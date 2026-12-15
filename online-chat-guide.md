@@ -1,107 +1,45 @@
-# Using the CAS kit in an online chat (Gemini, Claude, ChatGPT)
+# Use CAS in an online chat
 
-This guide is for people who use a web or app chat and do not use VS Code. You upload one file, then ask for CAS help in plain English. You do not need to know CAS function names.
+## Start here
 
-Menu names and limits change often, and they differ between free and paid plans and between company accounts. The steps below are the general path. If a button has a different name in your tool, look for the same idea.
+For a single question, attach one bundle to a new chat. For repeated use, add it to a project. No skill installation is required.
 
-## Before you start
+| Download one file | Choose it for |
+|---|---|
+| [Quick Start](bundles/CAS-LLM-Bundle-Quick-Start.md) | Expressions only. Includes a compact function catalog. |
+| [Lite](bundles/CAS-LLM-Bundle-Lite.md) | Expressions, Column Stats tables and report JSON. |
+| [Expressions](bundles/CAS-LLM-Bundle-Expressions.md) | The same tasks as Lite, with full function details. |
+| [Complete](bundles/CAS-LLM-Bundle-Complete.md) | Everything in Expressions plus CAS scripting. |
 
-1. Get the files from whoever manages the CAS kit. You need one bundle file:
+On GitHub, choose **Download raw file**. If your chat rejects Markdown, rename a copy from `.md` to `.txt`. If the file is too large, try the smallest bundle that covers your task.
 
-   | File | Use it when |
-   |------|-------------|
-   | `CAS-LLM-Bundle-Lite.md` | You write expressions and the chat tool has a small context window, or the larger files are refused. |
-   | `CAS-LLM-Bundle-Expressions.md` | You write expressions. |
-   | `CAS-LLM-Bundle-Complete.md` | You also write scripts, and the tool can take a very large file. |
+## Attach the bundle
 
-   Expressions help with the selection, summary and record formulas. Scripts are the CAS scripting language. If you are not sure, start with Lite.
+Use the plus or paperclip button in Claude, ChatGPT or Gemini. For repeated use, add the bundle to Claude Project knowledge, ChatGPT Project files or custom GPT knowledge, or Gemini Gem files, if available. Put the starter prompt in the corresponding instructions.
 
-2. Check your company policy. Do not paste confidential customer data into a public AI tool. Use made-up sample values.
+If your chat offers skill imports instead, see [skill downloads and setup](README.md#agents-with-skill-support). Ask naturally or select the skill explicitly if the tool allows it. Do not assume a slash command activated a skill.
 
-3. If the tool refuses a `.md` file, make a copy and rename the copy to end in `.txt`. The content is the same.
+## Starter prompt
 
-## Claude (claude.ai)
+Paste this in your first message or saved instructions:
 
-Option A: one chat
-1. Start a new chat.
-2. Attach the bundle file with the attach (paperclip or plus) button.
-3. Paste the start prompt from "Start prompt" below and send it.
-4. Ask your question.
+> Read the attached CAS bundle and follow its instructions throughout this chat. Use only CAS syntax documented there. Look up functions in the catalog and cite the entries you use. Use only fields I supply in the chat or dictionary. If information is missing, ask me instead of guessing. Do not claim you ran CAS.
 
-Option B: a Project (if your plan has Projects), best for repeated use
-1. Create a Project, for example "CAS help".
-2. Add the bundle file to the project's files (project knowledge).
-3. In the project's instructions, paste the start prompt below.
-4. Open a new chat inside the project each time you need CAS help. The file and instructions are already loaded.
+## Verify the source
 
-Option C: a Skill (if your plan and settings offer Skills)
-1. Ask whoever manages the kit for the `cas-language` skill as a zip file.
-2. In Settings, look for Skills (it may be under Capabilities) and upload the zip.
-3. Turn it on, then ask your CAS question in a normal chat.
+> Which CAS file did you read? Quote the catalog entry for `total` and name the section where you found it. If you cannot read the file, say so.
 
-## ChatGPT (chatgpt.com)
+Check the quote against the bundle. If it does not match, try a new chat with the file attached directly. Some tools search only parts of a file. A correct quote does not verify the whole answer.
 
-Option A: one chat
-1. Start a new chat.
-2. Attach the bundle file with the plus button.
-3. Paste the start prompt from "Start prompt" below and send it.
-4. Ask your question.
+## Ask in plain English
 
-Option B: a Project, or a custom GPT (if your plan offers them), best for repeated use
-1. Create a Project, or create a GPT, for example "CAS helper".
-2. Add the bundle file as a project file, or as the GPT's knowledge file.
-3. Paste the start prompt below into the project instructions, or the GPT's instructions.
-4. Use that project or GPT each time you need CAS help.
+Attach a data dictionary or paste the relevant rows from **File > Dictionary** in CAS. Include field names, types, formats, descriptions and headings where available. Follow your organization's sharing rules. Do not upload confidential customer data. Use made-up examples.
 
-Note: ChatGPT may search a large uploaded file for matching parts instead of reading all of it. This can miss the right function. If you get a wrong or invented function, use the Lite bundle, and ask: "Search the function catalog again and quote the entry you used."
+- **Expression:** Write a CAS selection expression for loans with CURBAL (numeric) above 100000 and STATE (text) equal to 'NY'.
+- **Column Stats:** Using my dictionary, give me loan count and total current balance. Return tab-separated Description, Format and Expression with no header for the CAS Column Stats grid.
+- **Report:** Using my dictionary, create CAS Report JSON for an Excel report showing loan count and total current balance by state. CAS Report JSON needs CAS 7.0.508 or later.
+- **Script:** Using Complete, explain the attached CAS script and identify the statement causing this error. Include the exact error message with your request.
 
-## Gemini (gemini.google.com)
+If your chat can create files, add: "Give me a downloadable .tsv for the table or .json for the report. Otherwise put the result in one code block." Use the block's Copy button to preserve tabs when pasting into the grid.
 
-Option A: one chat
-1. Start a new chat.
-2. Add the bundle file with the plus or upload button.
-3. Paste the start prompt from "Start prompt" below and send it.
-4. Ask your question.
-
-Option B: a Gem (if your account offers Gems), best for repeated use
-1. Create a new Gem, for example "CAS helper".
-2. Paste the start prompt below into the Gem's instructions.
-3. Add the bundle file to the Gem's knowledge or files.
-4. Open the Gem each time you need CAS help.
-
-Gemini accepts very large inputs, so the Complete bundle is usually fine there. Limits depend on your plan.
-
-## Start prompt
-
-Paste this in the first message, or in the project, GPT or Gem instructions:
-
-```
-Use ONLY the attached CAS file. Read its first section, CAS-LLM-Instructions.md, and follow it for the whole conversation. Do not use syntax or functions from Python, Excel, SQL, JavaScript, R or any other language. Do not invent function, method, object or field names. If something is not in the attached file, say "not in the documentation" and ask me instead of guessing. I may not know the CAS function names: find the right function in the function catalog, and tell me which section of the file it came from. I cannot run CAS in this chat, so do not say the result was tested.
-```
-
-## Check that it loaded the file
-
-Before you ask a real question, send:
-
-```
-How many functions does the function catalog in the attached file say it contains? Name the first section of the file.
-```
-
-A correct answer gives the number from the catalog heading and the first section name, `CAS-LLM-Instructions.md`. If the tool cannot answer, or answers with a general description, it did not read the file. Try the Lite bundle, a `.txt` copy, or start a new chat.
-
-## Ask your question
-
-Give your field names and a few sample values. Describe the result you want in plain English. For example:
-
-```
-In CAS, how do I get the top 5 states by total sales? My fields are STATE (text) and SALES (number).
-```
-
-More prompts are in `prompts/starter-prompts.md`.
-
-## Check every answer
-
-- The answer should name the CAS function it chose and the section it came from. If it does not, ask: "Which section of the file is this function from?"
-- Watch for Python, SQL or Excel syntax: `>`, `=`, `IF(`, `VLOOKUP`, `for` loops, double quotes around text. CAS uses named functions such as `gt` and `eq` and single quotes. If you see these, say: "Use only CAS functions from the attached file."
-- Test the result in CAS. The chat cannot run CAS. If it fails, paste back the exact error message and the expression, and ask for a fix.
-- In a long chat the model can forget the rules. Start a new chat and attach the file again, or paste the start prompt again.
+Test the result in CAS. If it fails, paste the exact error and the failing expression or script. See [more starter prompts](prompts/starter-prompts.md).

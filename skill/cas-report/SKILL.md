@@ -1,7 +1,13 @@
 ---
 name: cas-report
-description: "Create a complete CAS Report as JSON (needs CAS 7.0.508 or later): report title and output type, report-level column statistics shared by all items, Report Items by field with ranges and top N, items that inherit, add to or replace the shared column statistics, and optional partition, summary edit, cross tab and multilevel pooling items. Also creates a standalone Cross Tab or Multilevel Pooling report as JSON, and report items that run a saved one. Use when the user asks to build, generate or draft a CAS report, a report with several breakdowns, or report JSON. Can use the data dictionary the user pastes to pick fields and formats. Uses only the CAS documentation and the supplied templates, so it does not guess."
+description: "Create a complete CAS Report as JSON (needs CAS 7.0.508 or later): report title and output type, report-level column statistics shared by all items, Report Items by field with ranges and top N, items that inherit, add to or replace the shared column statistics, and optional partition, summary edit, cross tab and multilevel pooling items. Also creates a standalone Cross Tab or Multilevel Pooling report as JSON, and report items that run a saved one. Use when the user asks to build, generate or draft a CAS report, a report with several breakdowns, or report JSON. In a CAS context includes portfolio breakdowns, loan stratification reports, pool summaries, crosstab and MLP. Not for a single expression or paste-ready columns."
 ---
+
+Kit version: 2026-12-15-9b269bef4b
+
+CAS documentation: 7.0 snapshot 4e40aab600. Build date (UTC): 2026-12-15.
+
+Report JSON requires CAS 7.0.508 or later.
 
 # CAS Report (JSON)
 
@@ -19,18 +25,18 @@ A report has report-level settings (title, output type, Excel layout), report-le
 
 ## Ask first
 
-**Always start by asking which kind of report the user wants, and wait for the answer.** Do this even when the request seems to name a type, unless the user already chose one from this list earlier in the conversation. Show the list below as it is, with the descriptions, CAS Report first:
+**Always start a new report by asking which kind of report the user wants, and wait for the answer.** Do this even when the request seems to name a type. Do not repeat the question for revisions to that report. Show the list below with the descriptions, CAS Report first:
 
 1. **CAS Report (recommended for new work).** A multi-item report saved as one object, with a title, an output type (Excel, HTML or PDF) and column statistics defined once and shared by all items. Each item breaks the data by one field (or a calculation), with ranges and Top N. Items can also be Partitions, Summary Edits, Cross Tabs, Multilevel Pooling or Edit Sets, so a Cross Tab or Multilevel Pooling can be one item inside a CAS Report. Use it for a full report with several breakdowns, for example loan count and balance by State, by FICO range and by top zip codes, or for a single Cross Tab or Multilevel Pooling that may grow into more.
 2. **Standalone Cross Tab.** One grid of one field down the rows against another field across the columns, with column statistics in the cells. It is saved on its own and can later be run from a CAS Report. Use it for a two-way table that is reused or run by itself, for example State by delinquency status. For new work a Cross Tab item inside a CAS Report is usually better.
 3. **Standalone Multilevel Pooling.** One report that breaks the data by several fields, nested in order, with subtotals and a grand total, and optionally Top N and ranges. It is saved on its own and can later be run from a CAS Report. Use it for nested breakdowns that are reused or run by itself, for example property type, then coupon range, then state. For new work a Multilevel Pooling item inside a CAS Report is usually better.
 
-If the user's reply is unclear, ask again. After the choice is made, ask the questions below that apply, one short message, before you write the JSON. If you cannot ask, say so, choose a CAS Report and state the assumption after the JSON.
+If the reply is unclear, ask again. If you cannot ask interactively, present the choices and stop. Never select a type automatically. Confirm the choice for each new report, not for revisions to the same report. Then ask only applicable unanswered questions in one short message.
 
-- **Fields.** The report needs the user's field names. If no data dictionary was pasted, ask for it (see `instructions/column-stats.md`, "The user's data dictionary"). Never invent a field.
+- **Fields.** Reuse field metadata already supplied for this dataset, including attachments and identified workspace files. Ask only for missing details. Never invent a field.
 - **Output type.** For a CAS Report: `Excel`, `HTML` or `PDF`. If the user does not say, use `Excel` and say so. For a standalone report see its section.
 - **Which fields to break by.** If the user says "by every field" or does not list fields, ask which fields (one Report Item is made per field). More than about 15 items is rarely wanted. For a Cross Tab, the row field and the column field.
-- **Which statistics are shared by all items and which are for one item.** See the next section. If it is not clear, put the statistics the user describes once at report level.
+- **CAS Report only:** Which statistics are shared by all items and which are for one item? If unclear, put the statistics described once at report level.
 - Everything in `instructions/column-stats.md` that says to ask (percent across or down, the word "state").
 - **Names of objects that live in the user's CAS file.** A named Column Statistics object, a named Edit Set, a named Field Range or a named Page Layout exists only in the user's file. Use one only if the user gives you its exact name. Otherwise leave the property at its default.
 
@@ -39,7 +45,7 @@ If the user's reply is unclear, ask again. After the choice is made, ask the que
 - Give the report as ONE code block of JSON. Nothing else goes inside the block.
 - The JSON must be valid: double quotes, no comments, no trailing commas, no line breaks inside a string, ASCII characters only (see below).
 - Property names are case-sensitive. Spell them as in the templates. Do not add, rename or drop properties, except the optional ones this file names.
-- Build the report from the templates in `instructions/report-templates.md`: Template 1 is a complete report; copy the Report Item (Template 2) once per break field and put each copy in `ItemView`. Keep every `Dictionary` array exactly as it is in the template.
+- Use `instructions/report-templates.md`. For a CAS Report replace the sample `ItemView` with exactly the requested items (Templates 2-7). For standalone reports use Template 8 or 9 directly. Keep every `Dictionary` unchanged. Apply column statistics calculation rules only, not tab-separated output.
 - The layout (indentation, one property per line) does not matter to CAS. Keep the layout of the templates so the user can read it.
 - After the block, give: a short list of what the report contains (items and report-level column statistics), the assumptions, the CAS 7.0.508 requirement, and the reminder that it was not tested in CAS.
 - Use only ASCII characters in every string: straight quotes only, `-` for a hyphen, no curly quotes, no en or em dash, no ellipsis character. In JSON strings a `\` must be written `\\`.
@@ -64,7 +70,7 @@ Copy these from Template 1 and change only what the user asks for.
 
 Column statistics are the measures shown for every bucket of an item. They can be defined once for the whole report and reused by every item, and an item can add to them or replace them. This is the most important part of a report.
 
-Each column statistic is one row in a `CSGrid.Data` array, with these properties (always write all seven):
+For a CAS Report and its inline items only, each `CSGrid.Data` row has all seven properties below. Standalone reports use only `DESC`, `FMT` and `EXP`.
 
 | Property | Meaning |
 |---|---|
@@ -236,10 +242,10 @@ A Cross Tab or Multilevel Pooling item in a CAS Report can run a Cross Tab or Mu
 3. Every item has all the properties of its template, with the template's `_ItemPropNS` and `_Type`.
 4. Every `CSGrid`, `SMGrid`, `MapGrid`, `PartitionGrid` and `EditsGrid` keeps its `Dictionary` and `MetaData` from the template.
 5. Items that inherit use `"{use object stats}"` with `"No"` and an empty `CSGrid.Data`.
-6. Every column statistic row has all seven properties, and `EXP` follows `instructions/column-stats.md`.
-7. Ranges only on Numeric or Date fields, and `Range` equals `RangeEdit.RangeApply`.
+6. CAS Report `CSGrid.Data` rows have seven properties; standalone rows have three. Check every `EXP` against `instructions/column-stats.md`.
+7. Ranges only on Numeric or Date fields. Match `Range` to `RangeEdit.RangeApply` when present; `{}` means no range.
 8. No named object (column statistics, edit set, field range, page layout, saved report) that the user did not name.
-9. A standalone report has exactly one output flag set that matches `ActionType`, rows of `DESC`, `FMT` and `EXP` only, and `lL` set.
+9. A standalone report has `lL` and exactly one action flag matching `ActionType`. For pooling with `REP`, separately check one format flag matching `ReportOutputType`.
 
 ## Do not
 

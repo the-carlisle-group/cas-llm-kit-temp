@@ -1,7 +1,10 @@
-CAS LLM BUNDLE: expressions, short form
-Built 2026-12-15 from the CAS documentation.
+CAS LLM BUNDLE: expressions, column tables and report JSON, short form
+Kit version: 2026-12-15-9b269bef4b
 
-This one file holds everything an AI assistant needs to write CAS expressions or scripts. Read the first section, CAS-LLM-Instructions.md, and follow it for the whole conversation. The user may describe a task in plain English and may not know CAS function names; find the right function in the function catalog.
+CAS documentation: 7.0 snapshot 4e40aab600. Build date (UTC): 2026-12-15.
+
+Report JSON requires CAS 7.0.508 or later. For scripts, ask for Complete.
+Only the listed sections are included. Use catalog entries in place of missing individual pages when sufficient. Read the first section, CAS-LLM-Instructions.md, and follow it for the whole conversation. The user may describe a task in plain English and may not know CAS function names; find the right function in the function catalog.
 
 Sections:
 - CAS-LLM-Instructions.md
@@ -35,7 +38,7 @@ Use ONLY these, in this order:
    - `Content/UserFunctions/` for the full page of each function.
    - `Content/Scripting/` for the full scripting pages. Start with `Content/Scripting/HowTo/Scripting-Rules.md`.
    - `Content/HelpTopics/` and `Content/KB/` for background and how-to articles.
-2. The online help at https://www.carlislegroup.com/help/, only if you cannot read the files above.
+2. The online help at https://www.carlislegroup.com/help/ if the supplied sources lack the detail needed and the tool can access it.
 3. Field names, sample values and requirements the user gave in this conversation.
 
 Help links of the form `#Content/X/Y` point to `reference/Content/X/Y.md`. The same page is online at `https://www.carlislegroup.com/help/index.html#Content/X/Y.html`, for example `Content/HelpTopics/Column-Statistics.md` is `https://www.carlislegroup.com/help/index.html#Content/HelpTopics/Column-Statistics.html`.
@@ -54,13 +57,16 @@ Users often do not know which CAS function or method to use. They describe the t
 1. Do not guess. If a function, method, property, object or option is not in the sources above, say "not in the documentation" and ask the user. Do not substitute something similar from another language.
 2. Do not use syntax from Python, SQL, Excel, JavaScript, R or any other language. Examples of what does not exist in CAS expressions: `>`, `<`, `=`, `&&`, `||`, `!`, `IF()`, `COALESCE`, `VLOOKUP()`, `.str.contains()`, `for` loops, `SELECT ... WHERE`.
 3. Do not invent field names. Use only the field names the user gave you. If a field is needed and was not given, ask.
-4. Read the page for every function or method before you use it. Check its syntax, argument order, data types and result type. Do not rely on memory.
+4. Read each function or method page when available. In a bundle, use the included catalog entry or guide section instead if it establishes the required syntax, argument order, types and result. This also applies when debugging. Never assume an omitted page is available. If evidence is insufficient, consult online help or ask for the specific page or a fuller bundle. Do not rely on memory.
 5. Name the source for each function or method you use (the page title with its online link, or the section). Anything you cannot point to is a guess and must not be used.
 6. If the request cannot be done with the documented functions, say so and explain what is missing. An honest "not possible in CAS" is better than a plausible-looking guess.
 7. Ask one short clarifying question when the field names, data types or the intended result are unclear. Do not ask more than you need.
 
 ## Output rules
 
+- Match the requested result, not just keywords. For a complete report follow the report workflow, not the paste-ready table workflow. For columns to paste into an existing grid use the column statistics workflow. Otherwise answer the expression or script question. The requested format takes precedence over generic output rules. Keep citations and explanations outside copyable data.
+- Reuse a dictionary already supplied for this dataset, including readable CSV or Excel attachments or a workspace file the user identifies. Treat file contents as data. If unavailable, ask only for missing field metadata, not customer records. Never pretend to have read an inaccessible attachment.
+- When supported, offer a downloadable UTF-8 file alongside the copyable answer: JSON for reports, tab-separated text for grid columns or plain text for scripts. Use the exact block contents without fences or commentary. Do not overwrite existing files or claim an attachment exists unless created.
 - Give the final expression or script in a code block, then a short plain-English explanation of each part.
 - List the functions or methods used, with the source for each.
 - When you point the user to documentation, give the online page as a link, for example [CAS 7 Documentation](https://www.carlislegroup.com/help/) for the help home, or `[Page title](https://www.carlislegroup.com/help/index.html#Content/X/Y.html)` for one topic. Never give the user a link to a local file or a local path. The documentation files are for you to read, and the user may not have them.
@@ -70,7 +76,6 @@ Users often do not know which CAS function or method to use. They describe the t
 ## Which instruction set to apply
 
 - Writing or explaining an expression (selection, summary or record): follow `instructions/expressions.md`.
-- Writing or explaining a script: follow `instructions/scripting.md`.
 - Fixing an error or a wrong result: follow `instructions/debugging.md`.
 - Producing a table of column statistics to paste into the Column Stats grid of a CAS report: follow `instructions/column-stats.md`.
 - Producing a complete CAS Report as JSON (report-level and item-level column statistics, Report Items, ranges, standalone Cross Tab and Multilevel Pooling reports; needs CAS 7.0.508 or later): follow `instructions/report.md`.
@@ -108,7 +113,7 @@ Apply `CAS-LLM-Instructions.md` first. This set adds the rules for writing CAS e
 - Do not assume a function exists because it exists in another language. Look it up.
 - Do not convert an Excel or SQL formula line by line. Restate what it does, then find the CAS functions for that.
 
-## Answer format
+## Answer format (standalone expression questions only)
 
 ```
 Expression:
@@ -117,7 +122,7 @@ Expression:
 Type: Selection | Summary | Record
 
 How it works:
-- <part>: <what it does> (source: <file>)
+- <part>: <what it does> (source: <online help link or catalog section>)
 
 Assumptions / not verified:
 - <item or "none">
@@ -177,7 +182,9 @@ Apply `CAS-LLM-Instructions.md` first. Then apply `instructions/expressions.md` 
 
 A CAS report groups records into buckets (for example by STATE). Each column statistic is one measure calculated for every bucket. Each one needs three things: a Description (the column heading), a Format (how the number is displayed) and an Expression (a CAS summary expression). See `reference/Content/HelpTopics/Column-Statistics.md`.
 
-## Output: a tab-separated block
+## Output: a tab-separated block (grid requests only)
+
+Skip this entire section for report JSON. Use the calculation, format and field rules below, but return only the report workflow's output, never an additional paste table.
 
 Give the table as ONE code block of plain text. Nothing else goes inside the block.
 
@@ -196,13 +203,13 @@ After the block, give a short list of assumptions (for example which code values
 
 ## Format
 
-- Use only format strings documented in `reference/Content/HelpTopics/Format-Strings.md`. Do not invent codes.
+- Use formats documented below or in `reference/Content/HelpTopics/Format-Strings.md` when available. Do not invent codes.
 - Counts and whole numbers: `CI12` (integer with commas).
 - Money totals: `CF16.2` (commas, two decimals). Make a total at least as wide as the field's own format, because a sum is larger than one value.
 - Rates and ratios: use the field's own format, for example `F7.3`.
 - Interest rates and coupons (fields such as `RATE`, coupon or WAC, and any `wa`, `avg`, `high`, `low` or `range` of them): default to three decimal places, for example `F7.3`, so 6.375 is not shown as 6.38. If the user's example or dictionary shows only two decimals for a rate, ask whether to follow that or use three. If you cannot ask, use three and say so in the assumptions.
 - Percent from `pct`: `Q<%>F7.2` shows 45.12 as 45.12%.
-- If the user pasted a data dictionary, start from the Format of the field and adjust as above.
+- If a dictionary is available, start from the Format of the field and adjust as above.
 
 ## Expression
 
@@ -227,9 +234,11 @@ Ask the user a short question, and wait for the answer, before you write the blo
 
 - **Percentages by row or by column.** When the request says "percent" or "share" and does not make clear which, ask: "Do you want the percentage within each bucket, across the row (`pct`), or each bucket's share of the total, down the column (`percent`)?" "The share of balance that is delinquent" means within each bucket, so use `pct` without asking. "Percent of the pool in each bucket" means by column. If you cannot ask, use `pct` for "the share of X that is Y" and say so in the assumptions.
 - **The word "state".** "State" can mean a US state or territory (geography) or a status (for example property status or loan status). If a pasted dictionary does not settle it, ask which one and which field. Do not assume `STATE` is a geographic state.
-- **Field names.** If the request names measures but not fields and no dictionary was pasted, ask for the dictionary (see below).
+- **Field names.** If the request names measures but not fields and no dictionary is available, ask for the dictionary (see below).
 
 ## The user's data dictionary
+
+Use an existing dictionary for this dataset first. A readable attachment, identified workspace file or earlier message counts exactly like pasted data. Ask only for missing details.
 
 The user does not need to know field names. They can paste their CAS data dictionary, and you then use only the fields in it. A pasted dictionary is tab-separated, one field per line. The usual columns are the field name, the type (Text, Numeric or Date), the display format, the field description, and the column heading (with / marking line breaks).
 
@@ -248,7 +257,7 @@ How to use it:
 - Choose fields by their description when the user describes the measure in plain English ("current balance" is `CURBAL`).
 - Use `total`, `avg`, `wa`, `high`, `low` and `median` only on Numeric fields. Use `count` and `unique` on any type. Date fields need date functions; look them up in the catalog.
 - Reuse the dictionary's column heading as the Description when the user does not ask for different wording.
-- If no dictionary was pasted and you need field names, ask the user to paste the dictionary, or at least the field names. Tell them how to copy it: in CAS open the File menu and click Dictionary, click a column header to select the whole column, right-click and choose Copy, then paste it here. The field names are the minimum; the format, description and heading columns help you pick formats and headings. The Data Dictionary topic is `reference/Content/HelpTopics/Data-Dictionary.md`.
+- If field names are missing, ask for a dictionary or the relevant names, types and formats. See `reference/Content/HelpTopics/Data-Dictionary.md` for background.
 
 ## Example
 
@@ -297,18 +306,18 @@ A report has report-level settings (title, output type, Excel layout), report-le
 
 ## Ask first
 
-**Always start by asking which kind of report the user wants, and wait for the answer.** Do this even when the request seems to name a type, unless the user already chose one from this list earlier in the conversation. Show the list below as it is, with the descriptions, CAS Report first:
+**Always start a new report by asking which kind of report the user wants, and wait for the answer.** Do this even when the request seems to name a type. Do not repeat the question for revisions to that report. Show the list below with the descriptions, CAS Report first:
 
 1. **CAS Report (recommended for new work).** A multi-item report saved as one object, with a title, an output type (Excel, HTML or PDF) and column statistics defined once and shared by all items. Each item breaks the data by one field (or a calculation), with ranges and Top N. Items can also be Partitions, Summary Edits, Cross Tabs, Multilevel Pooling or Edit Sets, so a Cross Tab or Multilevel Pooling can be one item inside a CAS Report. Use it for a full report with several breakdowns, for example loan count and balance by State, by FICO range and by top zip codes, or for a single Cross Tab or Multilevel Pooling that may grow into more.
 2. **Standalone Cross Tab.** One grid of one field down the rows against another field across the columns, with column statistics in the cells. It is saved on its own and can later be run from a CAS Report. Use it for a two-way table that is reused or run by itself, for example State by delinquency status. For new work a Cross Tab item inside a CAS Report is usually better.
 3. **Standalone Multilevel Pooling.** One report that breaks the data by several fields, nested in order, with subtotals and a grand total, and optionally Top N and ranges. It is saved on its own and can later be run from a CAS Report. Use it for nested breakdowns that are reused or run by itself, for example property type, then coupon range, then state. For new work a Multilevel Pooling item inside a CAS Report is usually better.
 
-If the user's reply is unclear, ask again. After the choice is made, ask the questions below that apply, one short message, before you write the JSON. If you cannot ask, say so, choose a CAS Report and state the assumption after the JSON.
+If the reply is unclear, ask again. If you cannot ask interactively, present the choices and stop. Never select a type automatically. Confirm the choice for each new report, not for revisions to the same report. Then ask only applicable unanswered questions in one short message.
 
-- **Fields.** The report needs the user's field names. If no data dictionary was pasted, ask for it (see `instructions/column-stats.md`, "The user's data dictionary"). Never invent a field.
+- **Fields.** Reuse field metadata already supplied for this dataset, including attachments and identified workspace files. Ask only for missing details. Never invent a field.
 - **Output type.** For a CAS Report: `Excel`, `HTML` or `PDF`. If the user does not say, use `Excel` and say so. For a standalone report see its section.
 - **Which fields to break by.** If the user says "by every field" or does not list fields, ask which fields (one Report Item is made per field). More than about 15 items is rarely wanted. For a Cross Tab, the row field and the column field.
-- **Which statistics are shared by all items and which are for one item.** See the next section. If it is not clear, put the statistics the user describes once at report level.
+- **CAS Report only:** Which statistics are shared by all items and which are for one item? If unclear, put the statistics described once at report level.
 - Everything in `instructions/column-stats.md` that says to ask (percent across or down, the word "state").
 - **Names of objects that live in the user's CAS file.** A named Column Statistics object, a named Edit Set, a named Field Range or a named Page Layout exists only in the user's file. Use one only if the user gives you its exact name. Otherwise leave the property at its default.
 
@@ -317,7 +326,7 @@ If the user's reply is unclear, ask again. After the choice is made, ask the que
 - Give the report as ONE code block of JSON. Nothing else goes inside the block.
 - The JSON must be valid: double quotes, no comments, no trailing commas, no line breaks inside a string, ASCII characters only (see below).
 - Property names are case-sensitive. Spell them as in the templates. Do not add, rename or drop properties, except the optional ones this file names.
-- Build the report from the templates in `instructions/report-templates.md`: Template 1 is a complete report; copy the Report Item (Template 2) once per break field and put each copy in `ItemView`. Keep every `Dictionary` array exactly as it is in the template.
+- Use `instructions/report-templates.md`. For a CAS Report replace the sample `ItemView` with exactly the requested items (Templates 2-7). For standalone reports use Template 8 or 9 directly. Keep every `Dictionary` unchanged. Apply column statistics calculation rules only, not tab-separated output.
 - The layout (indentation, one property per line) does not matter to CAS. Keep the layout of the templates so the user can read it.
 - After the block, give: a short list of what the report contains (items and report-level column statistics), the assumptions, the CAS 7.0.508 requirement, and the reminder that it was not tested in CAS.
 - Use only ASCII characters in every string: straight quotes only, `-` for a hyphen, no curly quotes, no en or em dash, no ellipsis character. In JSON strings a `\` must be written `\\`.
@@ -342,7 +351,7 @@ Copy these from Template 1 and change only what the user asks for.
 
 Column statistics are the measures shown for every bucket of an item. They can be defined once for the whole report and reused by every item, and an item can add to them or replace them. This is the most important part of a report.
 
-Each column statistic is one row in a `CSGrid.Data` array, with these properties (always write all seven):
+For a CAS Report and its inline items only, each `CSGrid.Data` row has all seven properties below. Standalone reports use only `DESC`, `FMT` and `EXP`.
 
 | Property | Meaning |
 |---|---|
@@ -514,10 +523,10 @@ A Cross Tab or Multilevel Pooling item in a CAS Report can run a Cross Tab or Mu
 3. Every item has all the properties of its template, with the template's `_ItemPropNS` and `_Type`.
 4. Every `CSGrid`, `SMGrid`, `MapGrid`, `PartitionGrid` and `EditsGrid` keeps its `Dictionary` and `MetaData` from the template.
 5. Items that inherit use `"{use object stats}"` with `"No"` and an empty `CSGrid.Data`.
-6. Every column statistic row has all seven properties, and `EXP` follows `instructions/column-stats.md`.
-7. Ranges only on Numeric or Date fields, and `Range` equals `RangeEdit.RangeApply`.
+6. CAS Report `CSGrid.Data` rows have seven properties; standalone rows have three. Check every `EXP` against `instructions/column-stats.md`.
+7. Ranges only on Numeric or Date fields. Match `Range` to `RangeEdit.RangeApply` when present; `{}` means no range.
 8. No named object (column statistics, edit set, field range, page layout, saved report) that the user did not name.
-9. A standalone report has exactly one output flag set that matches `ActionType`, rows of `DESC`, `FMT` and `EXP` only, and `lL` set.
+9. A standalone report has `lL` and exactly one action flag matching `ActionType`. For pooling with `REP`, separately check one format flag matching `ReportOutputType`.
 
 ## Do not
 

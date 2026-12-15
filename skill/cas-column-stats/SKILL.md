@@ -1,7 +1,13 @@
 ---
 name: cas-column-stats
-description: "Build a table of CAS column statistics (Description, Format, Expression) as tab-separated text that can be pasted straight into the Column Stats grid of a CAS report. Use when the user asks for column statistics, column stats, report columns or measures per bucket or break in a CAS report, Frequency or Edit Set. Can use the CAS data dictionary the user pastes to pick fields and formats. Uses only the CAS documentation and function catalog, so it does not guess."
+description: "Build a table of CAS column statistics (Description, Format, Expression) as tab-separated text that can be pasted straight into the Column Stats grid of a CAS report. Use when the user asks for column statistics, column stats, report columns or measures per bucket or break in a CAS report, Frequency or Edit Set. Use for adding columns to an existing report from a supplied dictionary. Not for full reports, JSON or individual formula questions."
 ---
+
+Kit version: 2026-12-15-9b269bef4b
+
+CAS documentation: 7.0 snapshot 4e40aab600. Build date (UTC): 2026-12-15.
+
+Report JSON requires CAS 7.0.508 or later.
 
 # CAS column statistics table
 
@@ -11,7 +17,9 @@ Read `instructions/rules.md` first. It holds the general CAS rules: use only the
 
 A CAS report groups records into buckets (for example by STATE). Each column statistic is one measure calculated for every bucket. Each one needs three things: a Description (the column heading), a Format (how the number is displayed) and an Expression (a CAS summary expression). See `references/Content/HelpTopics/Column-Statistics.md`.
 
-## Output: a tab-separated block
+## Output: a tab-separated block (grid requests only)
+
+Skip this entire section for report JSON. Use the calculation, format and field rules below, but return only the report workflow's output, never an additional paste table.
 
 Give the table as ONE code block of plain text. Nothing else goes inside the block.
 
@@ -30,13 +38,13 @@ After the block, give a short list of assumptions (for example which code values
 
 ## Format
 
-- Use only format strings documented in `references/Content/HelpTopics/Format-Strings.md`. Do not invent codes.
+- Use formats documented below or in `references/Content/HelpTopics/Format-Strings.md` when available. Do not invent codes.
 - Counts and whole numbers: `CI12` (integer with commas).
 - Money totals: `CF16.2` (commas, two decimals). Make a total at least as wide as the field's own format, because a sum is larger than one value.
 - Rates and ratios: use the field's own format, for example `F7.3`.
 - Interest rates and coupons (fields such as `RATE`, coupon or WAC, and any `wa`, `avg`, `high`, `low` or `range` of them): default to three decimal places, for example `F7.3`, so 6.375 is not shown as 6.38. If the user's example or dictionary shows only two decimals for a rate, ask whether to follow that or use three. If you cannot ask, use three and say so in the assumptions.
 - Percent from `pct`: `Q<%>F7.2` shows 45.12 as 45.12%.
-- If the user pasted a data dictionary, start from the Format of the field and adjust as above.
+- If a dictionary is available, start from the Format of the field and adjust as above.
 
 ## Expression
 
@@ -61,9 +69,11 @@ Ask the user a short question, and wait for the answer, before you write the blo
 
 - **Percentages by row or by column.** When the request says "percent" or "share" and does not make clear which, ask: "Do you want the percentage within each bucket, across the row (`pct`), or each bucket's share of the total, down the column (`percent`)?" "The share of balance that is delinquent" means within each bucket, so use `pct` without asking. "Percent of the pool in each bucket" means by column. If you cannot ask, use `pct` for "the share of X that is Y" and say so in the assumptions.
 - **The word "state".** "State" can mean a US state or territory (geography) or a status (for example property status or loan status). If a pasted dictionary does not settle it, ask which one and which field. Do not assume `STATE` is a geographic state.
-- **Field names.** If the request names measures but not fields and no dictionary was pasted, ask for the dictionary (see below).
+- **Field names.** If the request names measures but not fields and no dictionary is available, ask for the dictionary (see below).
 
 ## The user's data dictionary
+
+Use an existing dictionary for this dataset first. A readable attachment, identified workspace file or earlier message counts exactly like pasted data. Ask only for missing details.
 
 The user does not need to know field names. They can paste their CAS data dictionary, and you then use only the fields in it. A pasted dictionary is tab-separated, one field per line. The usual columns are the field name, the type (Text, Numeric or Date), the display format, the field description, and the column heading (with / marking line breaks).
 
@@ -82,7 +92,7 @@ How to use it:
 - Choose fields by their description when the user describes the measure in plain English ("current balance" is `CURBAL`).
 - Use `total`, `avg`, `wa`, `high`, `low` and `median` only on Numeric fields. Use `count` and `unique` on any type. Date fields need date functions; look them up in the catalog.
 - Reuse the dictionary's column heading as the Description when the user does not ask for different wording.
-- If no dictionary was pasted and you need field names, ask the user to paste the dictionary, or at least the field names. Tell them how to copy it: in CAS open the File menu and click Dictionary, click a column header to select the whole column, right-click and choose Copy, then paste it here. The field names are the minimum; the format, description and heading columns help you pick formats and headings. The Data Dictionary topic is `references/Content/HelpTopics/Data-Dictionary.md`.
+- If field names are missing, ask for a dictionary or the relevant names, types and formats. See `references/Content/HelpTopics/Data-Dictionary.md` for background.
 
 ## Example
 
