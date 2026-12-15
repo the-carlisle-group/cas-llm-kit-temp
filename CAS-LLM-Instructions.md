@@ -53,3 +53,4 @@ Users often do not know which CAS function or method to use. They describe the t
 - Writing or explaining an expression (selection, summary or record): follow `instructions/expressions.md`.
 - Writing or explaining a script: follow `instructions/scripting.md`.
 - Fixing an error or a wrong result: follow `instructions/debugging.md`.
+- Producing a table of column statistics to paste into the Column Stats grid of a CAS report: follow `instructions/column-stats.md`.
