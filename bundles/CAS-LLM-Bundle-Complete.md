@@ -738,12 +738,12 @@ Custom range (break points 0, 60, 80, 110):
 }
 ```
 
-Auto range:
+Auto range (RangeFormat is required: set it to the format string of the field, the same as the item Format; F7.3 here):
 
 ```json
 {
   "Range": "Auto",
-  "RangeEdit": {"Bound":"L < X <= U","Custom":[],"DateIncrement":"Year","DateRangeFormat":"Default","FromToDec":"To","HighEndDec":">=","HighEndPrefix":"Suffix","Increment":"","LowEndDec":"<=","LowEndPrefix":"Prefix","LowerLimit":"","RangeApply":"Auto","RangeDataType":"Numeric","RangeFormat":"","Ref":"","Sample":[],"Sort":"Ascending","UpperLimit":""}
+  "RangeEdit": {"Bound":"L < X <= U","Custom":[],"DateIncrement":"Year","DateRangeFormat":"Default","FromToDec":"To","HighEndDec":">=","HighEndPrefix":"Suffix","Increment":"","LowEndDec":"<=","LowEndPrefix":"Prefix","LowerLimit":"","RangeApply":"Auto","RangeDataType":"Numeric","RangeFormat":"F7.3","Ref":"","Sample":[],"Sort":"Ascending","UpperLimit":""}
 }
 ```
 
