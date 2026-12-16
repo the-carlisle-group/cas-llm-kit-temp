@@ -59,3 +59,4 @@ Users often do not know which CAS function or method to use. They describe the t
 - Fixing an error or a wrong result: follow `instructions/debugging.md`.
 - Producing a table of column statistics to paste into the Column Stats grid of a CAS report: follow `instructions/column-stats.md`.
 - Producing a complete CAS Report as JSON (report-level and item-level column statistics, Report Items, ranges, standalone Cross Tab and Multilevel Pooling reports; needs CAS 7.0.508 or later): follow `instructions/report.md`.
+- Running an expression, data pull or report against a live CAS session through the Automation Listener (experimental, unreleased, internal testing only; may not be available; use only when the user says a listener is running): follow `instructions/automation-listener.md`.

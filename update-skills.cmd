@@ -54,7 +54,7 @@ function Get-SkillVersion($name) {
   if ($markers.Count -ne 1 -or !$markers[0].Groups[1].Value.Trim()) {
     throw "Expected one nonblank Kit version: line in $name/SKILL.md"
   }
-  $instructions = 'expressions','scripting','debugging','column-stats','report','report-templates'
+  $instructions = 'expressions','scripting','debugging','column-stats','report','report-templates','automation-listener'
   if ($name -ne 'cas-language') { $instructions += 'rules' }
   foreach ($item in $instructions) {
     $null = Read-RequiredFile "$dir\instructions\$item.md"

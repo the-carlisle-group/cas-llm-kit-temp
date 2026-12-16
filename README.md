@@ -73,6 +73,10 @@ In CAS, open **File > Dictionary**. Attach an approved dictionary file or paste 
 - **Reports:** Specify the shared columns and breakdowns. Reports default to HTML unless you request another output format. Give exact names for saved objects. CAS Report JSON requires CAS 7.0.508 or later. You can also request standalone Cross Tab or Multilevel Pooling JSON.
 - **Downloads:** If your tool can create files, ask for a downloadable `.tsv` table or `.json` report. Otherwise ask for a single code block to copy.
 
+## Automation Listener (experimental)
+
+**Unreleased. Internal testing only.** The Automation Listener is not part of any released CAS version and may not be available in your CAS. It lets an agent that can read and write files run expressions, data pulls and reports against the file open in a live CAS session, instead of only writing them for you to test. Ignore this section unless a listener is running. See [instructions/automation-listener.md](instructions/automation-listener.md). It is installed with the skills but the assistant uses it only when you say a listener is running.
+
 ## References and custom setups
 
 For new reports the assistant first asks which type you want. A CAS Report is recommended even for a single Cross Tab or Multilevel Pooling item: you can add more breakdowns later. Define shared columns once, then add or replace columns for a specific breakdown. Standalone reports are useful when run separately or referenced from several CAS Reports. Set standalone selection criteria in CAS.
