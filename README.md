@@ -10,6 +10,7 @@ Describe what you want in plain English. The kit gives an AI assistant CAS (Coll
 | GitHub Copilot in VS Code on Windows | [Install or update all three skills](#copilot-on-windows) with one script. |
 | Codex, Claude Code or another agent with skills | [Install skill folders](#agents-with-skill-support) for the tasks you need. |
 | A coding tool without skills | [Point project instructions at one bundle](#projects-without-skills). |
+| Nothing installed, just want to try it | [Open a Codespace](#try-it-online-codespaces) in your browser. |
 | Enterprise search or retrieval | [Index the help chunks](#references-and-custom-setups). |
 
 ## Choose a bundle
@@ -58,6 +59,16 @@ Start a new session. A natural request may select the right skill automatically.
 Save your [chosen bundle](#choose-a-bundle) in the project. Add this to the instructions your tool reads (for example `AGENTS.md`, `CLAUDE.md` or `.github/copilot-instructions.md`). Replace the bracketed text with the actual relative path to that file:
 
 > For every CAS task, read [path to chosen bundle] first and follow its instructions. Cite the CAS entries you use. If the file is unavailable or does not cover the task, tell me rather than guessing.
+
+## Try it online (Codespaces)
+
+A Codespace opens this repository in VS Code in your browser with the three skills already in place. Nothing is installed on your computer.
+
+1. Sign in to GitHub. A free account works. Anonymous use is not possible.
+2. Open this repository (`the-carlisle-group/cas-llm-kit-temp`) on GitHub and choose **Code > Codespaces > Create codespace on main**. If you start from github.com/codespaces instead, set the repository to `the-carlisle-group/cas-llm-kit-temp` and the branch to `main`.
+3. Open Copilot Chat in the codespace and ask for a CAS expression or report. Copilot needs a Copilot plan, and the free plan has limits.
+
+It uses a 2-core machine. Free GitHub accounts get a monthly allowance, and a codespace stops after 30 minutes idle. Usage counts against your own account. If the repository is private, you need access to it. A codespace cannot reach CAS on your computer, so the [Automation Listener](#automation-listener-experimental) is not available there.
 
 ## Verify the source
 

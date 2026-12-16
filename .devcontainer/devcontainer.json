@@ -1,0 +1,12 @@
+{
+  "name": "CAS LLM Kit",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "hostRequirements": { "cpus": 2 },
+  "postCreateCommand": "mkdir -p .github/skills && cp -r skill/* .github/skills/",
+  "customizations": {
+    "codespaces": { "openFiles": ["README.md"] },
+    "vscode": {
+      "extensions": ["GitHub.copilot", "GitHub.copilot-chat"]
+    }
+  }
+}
