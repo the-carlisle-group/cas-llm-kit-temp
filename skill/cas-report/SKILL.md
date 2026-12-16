@@ -35,6 +35,8 @@ If the reply is unclear, ask again. If you cannot ask interactively, present the
 
 - **Fields.** Reuse field metadata already supplied for this dataset, including attachments and identified workspace files. Ask only for missing details. Never invent a field.
 - **Output type.** Default to `HTML` for all three report types without asking about format. Use another supported format only when the user requests it. Still return the report definition as JSON.
+- **Title and sub title.** Ask for the report title and an optional sub title, in the same message as the other questions. Suggest a title from the request, for example "Loan Tape Summary", so the user can accept it. Never leave a template title in place. This applies to a CAS Report and to a standalone Cross Tab or Multilevel Pooling report. It is the report title, not an item `Title`, which is the heading of the first column.
+- **Where to put the report (only if you can create and edit files in the user's workspace, for example agent mode in VS Code).** Ask once, in the same message as the other questions: "Save the report as a .json file in your workspace and edit that file as we go? This is much faster than pasting large JSON in chat." Recommend yes. If the user already answered earlier in the conversation, do not ask again. If you cannot create files, do not ask: use the chat block. See "Report as a workspace file" under "Output rules".
 - **Which fields to break by.** If the user says "by every field" or does not list fields, ask which fields (one Report Item is made per field). More than about 15 items is rarely wanted. For a Cross Tab, the row field and the column field.
 - **CAS Report only:** Which statistics are shared by all items and which are for one item? If unclear, put the statistics described once at report level.
 - Everything in `instructions/column-stats.md` that says to ask (percent across or down, the word "state").
@@ -43,11 +45,13 @@ If the reply is unclear, ask again. If you cannot ask interactively, present the
 ## Output rules
 
 - Give the report as ONE code block of JSON. Nothing else goes inside the block.
+- Always give the complete report JSON, every time, including after a revision. The user cannot edit part of a report in CAS, for example one field of a Multilevel Pooling item or one column statistic, so a fragment, a diff or a "change X to Y" instruction cannot be used. When the user asks for a change, apply it and give the whole report again with everything else unchanged. Never write "rest unchanged" or "...", and never leave out items, dictionaries or properties. When the report is saved as a workspace file, the file is the complete report: see "Report as a workspace file".
 - The JSON must be valid: double quotes, no comments, no trailing commas, no line breaks inside a string, ASCII characters only (see below).
 - Property names are case-sensitive. Spell them as in the templates. Do not add, rename or drop properties, except the optional ones this file names.
 - Use `instructions/report-templates.md`. For a CAS Report replace the sample `ItemView` with exactly the requested items (Templates 2-7). For standalone reports use Template 8 or 9 directly. Keep every `Dictionary` unchanged. Apply column statistics calculation rules only, not tab-separated output.
 - The layout (indentation, one property per line) does not matter to CAS. Keep the layout of the templates so the user can read it.
-- After the block, give: a short list of what the report contains (items and report-level column statistics), the assumptions, the CAS 7.0.508 requirement, and the reminder that it was not tested in CAS.
+- **Report as a workspace file.** If the user chose to save the report as a file: write the complete JSON to a .json file in the workspace, in a `reports` folder, with an ASCII file name taken from the title (for example `reports/Loan-Tape-Summary.json`). Never overwrite an existing file without asking. For every later change, edit that file in place with small targeted edits, so the rest of the file stays intact, and do not paste the JSON into chat again. The file must always be the complete, valid report, with no placeholders and no missing items. After each change, if you can run a command, check that the file parses as JSON. Tell the user the file path, then give the summary below.
+- After the block, or after saving the file (give its path), give: a short list of what the report contains (items and report-level column statistics), the assumptions, the CAS 7.0.508 requirement, and the reminder that it was not tested in CAS.
 - Use only ASCII characters in every string: straight quotes only, `-` for a hyphen, no curly quotes, no en or em dash, no ellipsis character. In JSON strings a `\` must be written `\\`.
 
 ## Report level
@@ -56,8 +60,8 @@ Copy these from Template 1 and change only what the user asks for.
 
 | Property | Value |
 |---|---|
-| `Title` | Report title. Set `_MetaData.Name` to the same text. |
-| `SubTitle` | Optional second title line, or `""`. |
+| `Title` | Report title, as the user gave it. Set `_MetaData.Name` to the same text. |
+| `SubTitle` | The sub title the user gave (a second title line), or `""` if they declined. |
 | `OutputType` | `HTML` by default. Use `Excel` or `PDF` only on request. |
 | `PageLayout` | `""` unless the user gives the exact name of a page layout in their file. |
 | `ExcelReportOutput*` | Keep as in the template. They matter only for `Excel` output. `ExcelReportOutputSheetName` is the worksheet name. |
@@ -186,7 +190,7 @@ A Cross Tab or a Multilevel Pooling report can be saved on its own, outside any 
 A standalone report is a whole report, so:
 
 - It has no report-level statistics and inherits nothing. All its column statistics are its own.
-- `Title` is the report title and `SubTitle` an optional second line. Set `_MetaData.Name` to the same text as `Title`.
+- `Title` is the report title and `SubTitle` an optional second line. Ask for both (see "Ask first"). Set `_MetaData.Name` to the same text as `Title`.
 - Selection criteria are not part of the JSON. Tell the user to set them in CAS if they want to limit the records.
 - Keep `PageLayout` as in the template unless the user gives the exact name of a page layout in their file.
 - Do not use `Group`, `ColStatsItem`, `AppendStatsToObjectLocation`, `_ItemPropNS` or `_Type` on the report itself. Those are for items inside a CAS Report.
@@ -237,6 +241,7 @@ A Cross Tab or Multilevel Pooling item in a CAS Report can run a Cross Tab or Mu
 ## Check before you answer
 
 0. You asked which kind of report the user wants (CAS Report, standalone Cross Tab or standalone Multilevel Pooling) and they answered.
+0a. You asked for the report title and an optional sub title, or the user already gave them. The title is not the template sample.
 1. The block parses as JSON (every bracket closed, no trailing comma, `\\` for each backslash).
 2. Every `Field`, and every field in an expression, is in the user's dictionary.
 3. Every item has all the properties of its template, with the template's `_ItemPropNS` and `_Type`.
@@ -246,10 +251,12 @@ A Cross Tab or Multilevel Pooling item in a CAS Report can run a Cross Tab or Mu
 7. Ranges only on Numeric or Date fields. Match `Range` to `RangeEdit.RangeApply` when present; `{}` means no range.
 8. No named object (column statistics, edit set, field range, page layout, saved report) that the user did not name.
 9. A standalone report has `lL` and exactly one action flag matching `ActionType`. For pooling with `REP`, separately check one format flag matching `ReportOutputType`.
+10. The block (or the workspace file) is the complete report, including after a revision, not only the part that changed.
 
 ## Do not
 
 - Do not give the report as anything other than one JSON block, and do not wrap it in more than the code fence.
+- Do not give only the changed part of a report, a patch, or steps to edit it by hand. In chat, repeat the full JSON. In a workspace file, never leave the file partial.
 - Do not repeat the report-level column statistics inside each item.
 - Do not invent a property, a field or a named object.
 - Do not copy the sample mistakes: a "60 days" column that uses the 30-day code, or a title that does not match its expression. Check each description against its expression.
