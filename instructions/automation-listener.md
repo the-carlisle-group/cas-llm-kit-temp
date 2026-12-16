@@ -31,7 +31,7 @@ s_<id>\automation\
 ## Send a job
 
 1. Create a new folder under `jobs\`. Names are processed in sorted order, so use a sortable name such as `20261216-153000-001`. Never reuse a folder that already has a `result.json`.
-2. Write the request to `request.tmp` in that folder, then rename it to `request.json`. The listener must never see a half-written file.
+2. Write the complete request to `request.tmp` in that folder, close the file, then rename it to `request.json` in the same folder. Never write or copy directly to `request.json`. The listener can try to read it as soon as it appears, while the file is still locked or the JSON is incomplete. This is especially important for large report definitions.
 3. Wait for `result.json` in the same folder. It appears when the job is done. Poll about once a second. A job can take a while on a large file; stop after a reasonable limit and tell the user, do not retry blindly.
 4. Read `result.json`. Delete nothing; the user may want the folder.
 
