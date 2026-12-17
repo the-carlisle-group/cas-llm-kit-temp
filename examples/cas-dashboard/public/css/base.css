@@ -1,0 +1,55 @@
+/* CAS Mortgage Analytics - spreadsheet-style grid, flat and dense, Office green accent. No external dependencies. */
+:root {
+  --bg: #e9ecef; --panel: #ffffff; --ink: #1f2328; --mute: #59616b; --faint: #8b939c;
+  --line: #c6ccd2; --line2: #e0e4e8; --soft: #f3f4f6; --hover: #eaf4ee;
+  --accent: #217346; --accent-ink: #ffffff; --accent-soft: #dff0e6;
+  --good: #217346; --warn: #b7791f; --bad: #c0392b;
+  --side: #185c37; --side-ink: #d3e6db; --side-line: #2b7d54; --side-hover: #20704a; --side-on: #e9ecef;
+  --bar: #3a8f63; --bar2: #a9d3bc;
+  --c0: #4472c4; --c1: #ed7d31; --c2: #a5a5a5; --c3: #ffc000; --c4: #5b9bd5; --c5: #70ad47; --c6: #255e91; --c7: #9e480e;
+  --r: 2px; --shadow: none; --glow: 0 0 0 2px var(--accent-soft);
+  --mono: "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+}
+[data-theme=dark] {
+  --bg: #090d12; --panel: #0f151c; --ink: #e6edf3; --mute: #8b98a8; --faint: #5f6b7a;
+  --line: #263240; --line2: #19212b; --soft: #141b24; --hover: #112019;
+  --accent: #2fd18b; --accent-ink: #04130c; --accent-soft: #0e2a1f;
+  --good: #2fd18b; --warn: #e0a84a; --bad: #ee7b6c;
+  --side: #05080c; --side-ink: #8fa3b3; --side-line: #16212b; --side-hover: #0e1a15; --side-on: #090d12;
+  --bar: #2fd18b; --bar2: #1b5a43;
+  --c0: #5aa0ff; --c1: #2fd18b; --c2: #f0b04a; --c3: #a58bff; --c4: #ff7a6b; --c5: #46d1e0; --c6: #f07ab4; --c7: #8b98a8;
+  --glow: 0 0 0 1px rgba(47, 209, 139, .45), 0 0 16px rgba(47, 209, 139, .2);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 13px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; color: inherit; }
+small { color: var(--mute); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ---- shell ---- */
+.app { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100vh; }
+.side { background: var(--side); color: var(--side-ink); display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; border-right: 1px solid var(--side-line); }
+.brand { display: flex; align-items: center; gap: 10px; padding: 16px 16px 14px; border-bottom: 1px solid var(--side-line); }
+.logo { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 6px; background: var(--accent); color: #fff; font-weight: 700; font-size: 11px; letter-spacing: .04em; flex: none; }
+.brand h1 { margin: 0; font-size: 13.5px; font-weight: 600; color: #f1f4f9; letter-spacing: .01em; }
+.brand small { display: block; color: #7f8ca3; font-size: 11.5px; max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tabs { display: flex; flex-direction: column; gap: 1px; padding: 12px 8px; flex: 1; }
+.tabs button { background: none; border: 0; text-align: left; color: var(--side-ink); padding: 8px 12px; border-radius: 5px; cursor: pointer; font-weight: 500; border-left: 2px solid transparent; }
+.tabs button:hover { background: var(--side-hover); color: #fff; }
+.tabs button.on { background: var(--side-on); color: #fff; border-left-color: #5b95ef; }
+.side-foot { padding: 12px 14px; border-top: 1px solid var(--side-line); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pill { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--side-ink); white-space: nowrap; min-width: 0; }
+.pill span { overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
+.pill i { width: 8px; height: 8px; border-radius: 50%; background: #66748c; flex: none; }
+.pill.ok i { background: #3fbf86; } .pill.busy i { background: #e3a93a; animation: pulse 1s infinite; } .pill.bad i { background: #e5675a; }
+@keyframes pulse { 50% { opacity: .3; } }
+.iconbtn { background: transparent; border: 1px solid var(--side-line); color: var(--side-ink); border-radius: 5px; padding: 3px 9px; cursor: pointer; font-size: 12px; }
+.iconbtn:hover { background: var(--side-hover); color: #fff; }
+.content { min-width: 0; }
+.progress { height: 2px; position: sticky; top: 0; z-index: 30; overflow: hidden; }
+.progress.on::after { content: ""; display: block; height: 100%; width: 30%; background: var(--accent); animation: slide 1.1s infinite linear; }
+@keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+main { max-width: 1480px; margin: 0 auto; padding: 20px 28px 64px; }
+

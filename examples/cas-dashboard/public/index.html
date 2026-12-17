@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAS Lite</title>
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/theme.css">
+<link rel="stylesheet" href="/css/additions.css">
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <div class="brand"><div class="logo">CAS</div><div><h1>CAS Lite</h1><small id="fileInfo">connecting...</small></div></div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="overview" class="on">Overview</button>
+    <button data-tab="strats">Strat tables</button>
+    <button data-tab="compare">Compare</button>
+    <button data-tab="data">Data</button>
+    <button data-tab="report">Report builder</button>
+  <button data-tab="reports">CAS reports</button>
+    <button data-tab="expr">Expressions</button>
+    <button data-tab="activity">Activity</button>
+  </nav>
+  <div class="side-foot"><button class="iconbtn" id="palBtn" title="Command palette (Ctrl+K)">Ctrl+K</button><span class="pill" id="pill"><i></i><span>connecting</span></span><button class="iconbtn" id="themeBtn" title="Light or dark">Theme</button></div>
+</aside>
+<div class="content">
+<div class="progress" id="bar"></div>
+
+<main>
+  <div class="filterbar">
+    <div>
+      <h3>Pool filter (CAS selection, one condition per line, all must be true)</h3>
+      <textarea id="filter" rows="1" spellcheck="false" placeholder="for example   STATE in 'VA,MD'     or     CURBAL gt 100000"></textarea>
+      <div class="mon" id="filterMon" hidden></div>
+      <div class="factions"><button class="btn primary" id="apply">Apply</button><button class="btn" id="clear">Clear</button></div>
+      <div class="chips" id="presets"></div>
+    </div>
+    <div class="fctl">
+      <div class="frow">
+        <div><label for="limit">Max loans to load</label><input type="number" id="limit" min="0" step="1000" value="0" title="0 loads every loan in the file"></div>
+        <div><label>Chart metric</label><div class="seg" id="metric"><button data-m="bal" class="on">Balance</button><button data-m="n">Loans</button></div></div>
+        <button class="btn fpush" id="printBtn" title="Print or save the page as PDF">Print / PDF</button>
+      </div>
+      <div class="frow">
+        <div><label for="viewSel">Saved views</label><select id="viewSel"></select></div>
+        <button class="btn" id="viewSave" title="Save the filter, mapping and metric as a named view">Save view</button>
+        <button class="btn" id="viewDel" title="Delete the selected view">Delete</button>
+      </div>
+    </div>
+    <details class="map"><summary>Field mapping (which CAS fields drive the charts)</summary><div class="mapgrid" id="mapgrid"></div></details>
+  </div>
+  <div class="crumbs" id="crumbs"></div>
+  <div id="notice"></div>
+
+  <section class="tab on" id="tab-overview">
+    <div class="kpis" id="kpis"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+    <div class="layoutbar"><span class="hint">Drag a tile heading to reorder.</span><span class="sp"></span><select id="tileAdd" title="Add a removed tile back"></select><button class="btn" id="layoutReset">Reset layout</button><button class="btn" id="layoutExport" title="Save the layout as a file">Export layout</button><button class="btn" id="layoutImport" title="Load a layout file">Import layout</button><input type="file" id="layoutFile" accept=".json,application/json" hidden></div>
+    <div class="grid" id="charts"></div>
+  </section>
+
+  <section class="tab" id="tab-strats">
+    <div class="card">
+      <div class="row">
+        <label>Stratify by <select id="dim"></select></label>
+        <label>by <select id="dim2"></select></label>
+        <label>Show <select id="xval"></select></label>
+        <span class="hint">Click a heading to sort, a row or cell to drill.</span><span class="sp"></span>
+        <button class="btn" id="copyBtn">Copy</button>
+        <button class="btn" id="csvBtn">Download CSV</button>
+      </div>
+      <div id="stratTable"></div>
+    </div>
+    <div id="segPanel"></div>
+  </section>
+
+  <section class="tab" id="tab-compare">
+    <div class="card">
+      <h2>Compare two pools <small>each pool is loaded from CAS with its own selection</small></h2>
+      <div class="two" style="margin:0 14px">
+        <div><label class="hint">Pool A (one CAS condition per line, empty = whole file)</label><textarea id="cmpA" class="code" rows="3" spellcheck="false"></textarea><button class="btn" data-cmpuse="cmpA">Use the current filter</button></div>
+        <div><label class="hint">Pool B</label><textarea id="cmpB" class="code" rows="3" spellcheck="false"></textarea><button class="btn" data-cmpuse="cmpB">Use the current filter</button></div>
+      </div>
+      <div class="row" style="margin:12px 14px"><label>Stratify by <select id="cmpDim"></select></label><button class="btn primary" id="cmpRun">Compare</button><span class="hint" id="cmpMsg"></span><span class="sp"></span><button class="btn" id="cmpCopy">Copy</button></div>
+      <div id="cmpOut" style="margin:0"></div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-data">
+    <div class="card">
+      <h2>Data <small id="gridInfo"></small></h2>
+      <div class="row" style="padding:0 14px"><input type="text" id="gridQ" placeholder="Search the text columns" style="width:260px"><span class="hint">Click a heading to sort, a row to open the full CAS record, double-click a text value to group the pool by it. Drill or change the pool filter to see other rows.</span><span class="sp"></span><label class="hint" for="gridSize">Rows</label><select id="gridSize"><option>50</option><option>100</option><option>250</option><option>500</option><option>1000</option></select><label class="hint" for="gridStart">Start at row</label><input type="number" id="gridStart" min="1" step="1" value="1" style="width:90px"><span id="gridPage" class="hint"></span><span class="pair"><button class="btn" id="gridPrev">Prev</button><button class="btn" id="gridNext">Next</button></span><button class="btn" id="gridCsv">Download CSV</button></div>
+      <div id="gridOut"></div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-report">
+    <div class="row rbbar">
+      <button class="btn" data-preset="strats">Preset: pool strats</button>
+      <button class="btn" data-preset="credit">Preset: credit profile</button>
+      <button class="btn" data-preset="geo">Preset: geography</button>
+      <button class="btn" id="repClear">Clear</button>
+      <span class="sp"></span>
+      <label class="hint" for="repSaved">Saved reports</label>
+      <select id="repSaved"></select>
+      <button class="btn" id="repSave">Save</button>
+      <button class="btn" id="repDel">Delete</button>
+    </div>
+    <div class="rb">
+      <div class="rb-l">
+        <div class="card">
+          <h2>Fields <small id="selCount"></small></h2>
+          <input type="text" id="fsearch" placeholder="Search fields" style="margin-bottom:8px">
+          <div class="row" style="margin-bottom:8px">
+            <div class="seg" id="ftype"><button data-t="all" class="on">All</button><button data-t="Text">Text</button><button data-t="Numeric">Numeric</button><button data-t="Date">Date</button></div>
+            <span class="sp"></span>
+            <button class="chip" id="fAddAll" title="Add every field shown in the list">Add all shown</button>
+          </div>
+          <div class="fl"><table id="fieldList"></table></div>
+        </div>
+        <div class="card">
+          <h2>Report items <span id="itemCount" class="hint"></span><small><button class="chip" id="selOpen">Expand all</button> <button class="chip" id="selShut">Collapse all</button></small></h2>
+          <div id="selected"><div class="empty">Choose fields above or use a preset.</div></div>
+        </div>
+        <div class="card">
+          <h2>Report settings</h2>
+          <div class="sel-b" style="margin-top:0;margin-bottom:10px">
+            <div><label>Title</label><input type="text" id="rTitle" class="wide" value="Mortgage Pool Report"></div>
+            <div><label>Sub title</label><input type="text" id="rSub" class="wide" placeholder="optional"></div>
+
+          </div>
+          <div class="hint" style="margin-bottom:4px">Columns in every item</div>
+          <div class="checks tiles" id="stats"></div>
+          <div id="cstats"></div>
+          <div class="hint" style="margin-top:12px;margin-bottom:4px">Options</div>
+          <div class="checks tiles">
+            <label class="tog"><input type="checkbox" id="oTotal" checked><span><b>Total row</b><small>Sum of each column</small></span></label>
+            <label class="tog"><input type="checkbox" id="oSumm"><span><b>Min, Max, Average</b><small>Extra summary rows</small></span></label>
+            <label class="tog"><input type="checkbox" id="oFilter" checked><span><b>Pool filter</b><small>Apply the filter above</small></span></label>
+          </div>
+        </div>
+      </div>
+      <div class="rb-r">
+        <div class="card rb-prev">
+          <h2><span>Report preview</span><small id="repState"></small></h2>
+          <div class="rb-act">
+            <button class="btn primary" id="runRep" title="Ctrl+Enter">Run report in CAS</button>
+            <select id="rOut" title="HTML is the fastest. Excel is formatted through an Excel session, so it is slow and does not auto-run."><option value="HTML">HTML (fastest)</option><option value="PDF">PDF</option><option value="EXCEL">Excel (slow)</option></select>
+            <label class="hint"><input type="checkbox" id="repAuto"> Run after each change</label>
+            <button class="btn" id="copyJson">Copy job JSON</button>
+            <button class="btn" id="repPrint" title="Print the report or save it as PDF" disabled>Print / PDF</button>
+            <span class="sp"></span>
+            <span id="repLinks" class="hint"></span>
+          </div>
+          <div id="repMsg" class="hint" style="margin-bottom:6px"></div>
+          <div id="repOut" class="rb-out"><div class="empty">Choose fields, then run the report. It appears here.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-reports">
+    <div class="rb">
+      <div class="rb-l">
+        <div class="card">
+          <h2>CAS reports <small id="xrCount"></small></h2>
+          <div class="hint" style="margin-bottom:8px">Reports stored in the open CAS file, of any type CAS can run. They run as saved; the pool filter is not applied.</div>
+          <input type="text" id="xrSearch" placeholder="Search reports" style="margin-bottom:8px">
+          <div class="row" style="margin-bottom:8px">
+            <select id="xrType"><option value="">All types</option></select>
+            <span class="sp"></span>
+            <button class="chip" id="xrLoad" title="Read the list from CAS again">Refresh</button>
+          </div>
+          <div class="fl" id="xrFl"><table id="xrTable"></table></div>
+        </div>
+      </div>
+      <div class="rb-r">
+        <div class="card rb-prev">
+          <h2><span id="xrTitle">Report preview</span></h2>
+          <div class="rb-act">
+            <button class="btn primary" id="xrRun" title="Ctrl+Enter. Choosing a report runs it automatically, except for Excel" disabled>Run report</button>
+            <select id="xrOut" title="HTML is the fastest. Excel is formatted through an Excel session, so it is slow."><option value="HTML">HTML (fastest)</option><option value="PDF">PDF</option><option value="EXCEL">Excel (slow)</option></select>
+            <button class="btn" id="xrPrint" title="Print the report or save it as PDF" disabled>Print / PDF</button>
+            <span class="sp"></span>
+            <span id="xrLinks" class="hint"></span>
+          </div>
+          <div id="xrMsg" class="hint" style="margin-bottom:6px"></div>
+          <div id="xrView" class="rb-out"><div class="empty">Choose a report, then run it. It appears here.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-expr">
+    <div class="card">
+      <h2>CAS expression <small id="exprScope">runs over the whole file</small></h2>
+      <textarea class="code" id="expr" spellcheck="false" placeholder="count LOANID"></textarea>
+      <div class="mon" id="exprMon" hidden></div>
+      <div class="chips" id="exprChips"></div>
+      <div class="chips" id="exprFav"></div>
+      <div class="row" style="margin-top:12px"><button class="btn primary" id="runExpr">Run</button><label class="checks"><input type="checkbox" id="exprUseFilter" checked> Use the pool filter</label><span class="hint">Ctrl+Enter runs. Double-click a function name for its full help.</span></div>
+      <div id="exprOut"></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>Function help <small id="helpCount"></small></h2>
+      <div class="two">
+        <div><input type="text" id="hsearch" placeholder="Search functions, keywords or what you want to do" style="width:100%;margin-bottom:8px"><div class="fl" id="hlist" style="max-height:520px"></div></div>
+        <div id="hdetail"><div class="empty">Choose a function to see its syntax, arguments and examples.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-activity">
+    <div class="card"><h2>Jobs sent to CAS</h2>
+      <div class="pathrow"><span class="hint">Session folder</span><code class="path" id="srvSession"></code><button class="btn" data-copypath="srvSession">Copy</button></div>
+      <div class="pathrow"><span class="hint">Jobs folder</span><code class="path" id="srv"></code><button class="btn" data-copypath="srv">Copy</button></div>
+      <div id="activity"></div></div>
+  </section>
+</main>
+</div>
+</div>
+<aside id="pop" class="pop" hidden><div class="pop-h"><b id="popTitle"></b><button class="iconbtn" id="popClose" title="Close (Esc)">&times;</button></div><div id="popBody"></div></aside>
+<div id="pal" class="pal" hidden><div class="pal-box"><input type="text" id="palQ" placeholder="Type a tab, field, function, view or action" autocomplete="off"><div id="palList"></div></div></div>
+<div id="toast" class="toast" hidden></div>
+<script src="/vendor/echarts/echarts.min.js"></script>
+<script src="/vendor/sortable/Sortable.min.js"></script>
+<script src="/vendor/sheetjs/xlsx.mini.min.js"></script>
+<!-- The page code is plain scripts that share one global scope, so the order below matters (each file may use only what is above it). -->
+<script src="/js/core/util.js"></script>
+<script src="/js/core/state.js"></script>
+<script src="/js/core/ui.js"></script>
+<script src="/js/core/api.js"></script>
+<script src="/js/core/csv.js"></script>
+<script src="/js/data/dictionary.js"></script>
+<script src="/js/data/aggregate.js"></script>
+<script src="/js/tabs/overview.js"></script>
+<script src="/js/tabs/overview-tiles.js"></script>
+<script src="/js/components/dropdowns.js"></script>
+<script src="/js/core/export.js"></script>
+<script src="/js/components/charts.js"></script>
+<script src="/js/tabs/strat.js"></script>
+<script src="/js/tabs/report.js"></script>
+<script src="/js/tabs/cas-reports.js"></script>
+<script src="/js/tabs/expressions.js"></script>
+<script src="/js/components/editors.js"></script>
+<script src="/js/components/panel.js"></script>
+<script src="/js/tabs/views.js"></script>
+<script src="/js/tabs/compare.js"></script>
+<script src="/js/tabs/data-grid.js"></script>
+<script src="/js/components/palette.js"></script>
+<script src="/js/tabs/activity.js"></script>
+<script src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+# Nothing that comes back from CAS, or is made by the app, may be committed.
+# The app only ships code. The libraries are fetched at start (see /vendor/ below).
+
+# ---- Data and results from CAS jobs (customer data can be in any of these) ----
+jobs/
+automation/
+*-dash-*/
+request.json
+request.tmp
+result.json
+status.json
+*.csv
+*.tsv
+*.xlsx
+*.xlsm
+*.xls
+*.pdf
+*.parquet
+*.db
+*.sqlite
+
+# Report output is saved as <guid>.html. Only the page itself is tracked.
+*.html
+!/public/index.html
+
+# ---- data/ is all local: the personal tile layout and the CAS user function help ----
+# server.js copies the function help from the installed CAS every time it starts, so it is never committed.
+/data/
+
+# ---- Local files ----
+# Third-party libraries. server.js fetches them at start (server/get-vendor.js); versions and hashes are in vendor.json.
+/vendor/
+# Portable Node.js (about 80 MB). start.cmd downloads it when no Node.js is found.
+runtime/
+
+# Package made by pack.cmd
+*.zip
+
+# Developer scratch files
+_chk.js
+cdp-check.js
+layout-check.js
+shot*.png
+*.out
+*.log

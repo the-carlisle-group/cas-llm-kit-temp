@@ -86,7 +86,7 @@ In CAS, open **File > Dictionary**. Attach an approved dictionary file or paste 
 
 ## Automation Listener (experimental)
 
-**Unreleased. Internal testing only.** The Automation Listener is not part of any released CAS version and may not be available in your CAS. It lets an agent that can read and write files run expressions, data pulls and reports against the file open in a live CAS session, instead of only writing them for you to test. Ignore this section unless a listener is running. See [instructions/automation-listener.md](instructions/automation-listener.md). It is installed with the skills but the assistant uses it only when you say a listener is running.
+**Unreleased. Internal testing only.** The Automation Listener is not part of any released CAS version and may not be available in your CAS. It lets an agent that can read and write files run expressions, data pulls and reports against the file open in a live CAS session, instead of only writing them for you to test. Ignore this section unless a listener is running. See [instructions/automation-listener.md](instructions/automation-listener.md). It is installed with the skills but the assistant uses it only when you say a listener is running. A test-only demo dashboard built on it, with no validation made, is in [examples/cas-dashboard](examples/cas-dashboard/).
 
 ## References and custom setups
 
